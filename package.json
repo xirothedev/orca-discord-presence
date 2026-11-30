@@ -1,0 +1,35 @@
+{
+  "name": "orca-discord-rpc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orca plugin that streams workspace and agent status to Discord Rich Presence.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Xiro The Dev",
+  "packageManager": "bun@1.4.6",
+  "engines": {
+    "node": ">=22",
+    "bun": ">=1.4.5"
+  },
+  "scripts": {
+    "check": "bun check --no-script && bun check --no-script -p tsconfig.test.json",
+    "fmt": "bun fmt --no-script",
+    "lint": "$HOME/.bun-canary/bin/bun lint --no-script --tsconfig tsconfig.test.json",
+    "lint:fix": "$HOME/.bun-canary/bin/bun lint --no-script --fix --allow-unsupported",
+    "build": "bun fmt --no-script --check && bun run lint && bun run check",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage",
+    "validate:plugin": "orca-ide plugin validate .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,cjs}": "bun run lint:fix"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "bun-types": "1.4.5",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.3"
+  }
+}

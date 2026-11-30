@@ -1,0 +1,238 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "discord-rpc",
+  "publisher": "xirothedev",
+  "name": "Orca Discord RPC",
+  "version": "1.0.0",
+  "description": "Stream the focused Orca workspace, git worktree, and coding-agent status to a local Discord client.",
+  "author": {
+    "name": "Xiro The Dev"
+  },
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "pluginApi": 1,
+  "main": "src/index.ts",
+  "contributes": {
+    "commands": [
+      {
+        "id": "discordRpc.toggle",
+        "title": "Orca Discord RPC: Toggle",
+        "when": "global"
+      },
+      {
+        "id": "discordRpc.reconnect",
+        "title": "Orca Discord RPC: Reconnect",
+        "when": "global"
+      },
+      {
+        "id": "discordRpc.toggleWorkspacePrivacy",
+        "title": "Orca Discord RPC: Toggle Workspace Privacy",
+        "when": "workspace"
+      }
+    ],
+    "events": [{ "on": "workspace.changed" }, { "on": "agent.status.changed" }],
+    "settings": [
+      {
+        "key": "enabled",
+        "title": "Enabled",
+        "description": "Stream Rich Presence while this is on.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "clientId",
+        "title": "Discord Client ID",
+        "description": "Application ID from the Discord Developer Portal. Replace the placeholder before use.",
+        "type": "string",
+        "default": "123456789012345678",
+        "maxLength": 32,
+        "placeholder": "123456789012345678"
+      },
+      {
+        "key": "appName",
+        "title": "App name",
+        "description": "Value of {app_name}.",
+        "type": "string",
+        "default": "Orca",
+        "maxLength": 64
+      },
+      {
+        "key": "detailsTemplate",
+        "title": "Details template",
+        "type": "string",
+        "default": "Working on {workspace}",
+        "maxLength": 256
+      },
+      {
+        "key": "stateTemplate",
+        "title": "State template",
+        "type": "string",
+        "default": "Branch: {git_branch} • {agent_name} ({agent_status})",
+        "maxLength": 256
+      },
+      {
+        "key": "largeImage",
+        "title": "Large image",
+        "description": "Discord asset key, or an http(s) image URL.",
+        "type": "string",
+        "default": "",
+        "maxLength": 512
+      },
+      {
+        "key": "largeImageText",
+        "title": "Large image text",
+        "type": "string",
+        "default": "{app_name}",
+        "maxLength": 256
+      },
+      {
+        "key": "smallImage",
+        "title": "Small image",
+        "description": "Discord asset key, or an http(s) image URL.",
+        "type": "string",
+        "default": "",
+        "maxLength": 512
+      },
+      {
+        "key": "smallImageText",
+        "title": "Small image text",
+        "type": "string",
+        "default": "{agent_name} ({agent_status})",
+        "maxLength": 256
+      },
+      {
+        "key": "showWorkspaceName",
+        "title": "Show workspace name",
+        "description": "When off, {workspace} and {worktree} render as Hidden.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showGitBranch",
+        "title": "Show git branch",
+        "description": "When off, {git_branch} renders as Hidden.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showAgentStatus",
+        "title": "Show agent status",
+        "description": "When off, {agent_status} renders as Hidden.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "showRepoButton",
+        "title": "Show repository button",
+        "description": "Adds a View Repository button when a public HTTPS remote is allowed.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "buttonLabel",
+        "title": "Custom button label",
+        "description": "Optional second button. Supports template variables.",
+        "type": "string",
+        "default": "",
+        "maxLength": 32
+      },
+      {
+        "key": "buttonUrl",
+        "title": "Custom button URL",
+        "description": "http(s) URL for the custom button. Supports template variables.",
+        "type": "string",
+        "default": "",
+        "maxLength": 512
+      },
+      {
+        "key": "ignoredWorkspaces",
+        "title": "Ignored workspaces",
+        "description": "One glob per line. Matches workspace name, worktree, repo, path, or folder name. Orca settings are strings, so this is not a JSON array.",
+        "type": "string",
+        "default": "",
+        "multiline": true,
+        "maxLength": 4000
+      },
+      {
+        "key": "suppressPrivateRepos",
+        "title": "Hide private repository links",
+        "description": "Hide the repository button unless visibility is public or the remote matches the allowlist.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "publicRepoAllowlist",
+        "title": "Public repository allowlist",
+        "description": "One glob per line, matched against the HTTPS remote, owner/repo, and repo name.",
+        "type": "string",
+        "default": "",
+        "multiline": true,
+        "maxLength": 4000
+      },
+      {
+        "key": "idleTimeoutSeconds",
+        "title": "Idle timeout (seconds)",
+        "type": "integer",
+        "default": 300,
+        "minimum": 30,
+        "maximum": 86400
+      },
+      {
+        "key": "idleAction",
+        "title": "Idle action",
+        "type": "string",
+        "default": "show_idle",
+        "enum": ["show_idle", "clear"],
+        "enumLabels": ["Show idle presence", "Clear presence"]
+      },
+      {
+        "key": "idleDetailsTemplate",
+        "title": "Idle details template",
+        "type": "string",
+        "default": "Idle",
+        "maxLength": 256
+      },
+      {
+        "key": "idleStateTemplate",
+        "title": "Idle state template",
+        "type": "string",
+        "default": "{app_name}",
+        "maxLength": 256
+      },
+      {
+        "key": "idleLargeImage",
+        "title": "Idle large image",
+        "description": "Asset key or http(s) URL used while idle. Falls back to Large image.",
+        "type": "string",
+        "default": "",
+        "maxLength": 512
+      },
+      {
+        "key": "resetTimestampOnWorkspaceChange",
+        "title": "Reset timestamp on workspace change",
+        "description": "When off, the start timestamp lasts for the whole Orca session.",
+        "type": "boolean",
+        "default": false
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "connection",
+        "text": "RPC",
+        "icon": "activity",
+        "tooltip": "Orca Discord RPC",
+        "command": "discordRpc.toggle"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "agent:read" },
+    { "kind": "settings:own" },
+    { "kind": "storage:own" }
+  ]
+}

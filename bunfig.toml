@@ -1,0 +1,24 @@
+# Toolchain only. Orca runs the plugin in a Node worker, so src/ must not call Bun APIs.
+
+[install]
+exact = true
+linker = "hoisted"
+
+[run]
+# Run package bins with Bun instead of spawning Node for every script.
+bun = true
+
+[test]
+root = "./tests"
+coverageSkipTestFiles = true
+
+[fmt]
+# printWidth = 100
+# semi = false
+
+[lint]
+typeAware = true
+
+[lint.rules]
+# "no-console" = "warn"
+# "eqeqeq" = ["error", "smart"]
