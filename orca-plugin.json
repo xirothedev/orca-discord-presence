@@ -77,9 +77,9 @@
         "key": "detailsTemplate",
         "title": "Details template",
         "type": "string",
-        "default": "Working agents: {working_count}",
+        "default": "{agent_summary}",
         "maxLength": 256,
-        "description": "Default shows the working agent count. Variables are opt-in."
+        "description": "Default shows working, waiting, and blocked agent counts."
       },
       {
         "key": "stateTemplate",
@@ -94,7 +94,7 @@
         "title": "Large image",
         "description": "Uploaded asset key, or an http(s) image URL you supply.",
         "type": "string",
-        "default": "",
+        "default": "https://raw.githubusercontent.com/stablyai/orca/515992d9fbca47853add55d5ab2b44f065eb2ac6/resources/build/icon.png",
         "maxLength": 512
       },
       {
@@ -115,17 +115,24 @@
       {
         "key": "harnessImages",
         "title": "Harness images",
-        "description": "One harness id and uploaded asset key per line, as id=key. URLs are ignored. Used as the small image when that harness is in front.",
+        "description": "One agent id and uploaded asset key per line, as id=key. URLs are ignored. Overrides the default Lead agent image.",
         "type": "string",
         "default": "",
         "multiline": true,
         "maxLength": 4000
       },
       {
+        "key": "showAgentImages",
+        "title": "Show Lead agent image",
+        "description": "Use a public image for the Lead agent when no custom image is set.",
+        "type": "boolean",
+        "default": true
+      },
+      {
         "key": "smallImageText",
         "title": "Small image text",
         "type": "string",
-        "default": "{agent_status}",
+        "default": "{lead_agent} · {lead_agent_status}",
         "maxLength": 256
       },
       {
@@ -161,7 +168,7 @@
         "title": "Custom button label",
         "description": "Optional second button. Supports template variables.",
         "type": "string",
-        "default": "",
+        "default": "Get Orca",
         "maxLength": 32
       },
       {
@@ -169,7 +176,7 @@
         "title": "Custom button URL",
         "description": "http(s) URL for the custom button. Supports template variables.",
         "type": "string",
-        "default": "",
+        "default": "https://github.com/stablyai/orca",
         "maxLength": 512
       },
       {
@@ -177,7 +184,7 @@
         "title": "Second custom button label",
         "description": "Optional second button; supports template variables.",
         "type": "string",
-        "default": "",
+        "default": "Discord Presence",
         "maxLength": 32
       },
       {
@@ -185,7 +192,7 @@
         "title": "Second custom button URL",
         "description": "http(s) URL for the second custom button.",
         "type": "string",
-        "default": "",
+        "default": "https://github.com/xirothedev/orca-discord-presence",
         "maxLength": 512
       },
       {
@@ -222,6 +229,13 @@
         "default": 0,
         "minimum": 0,
         "maximum": 1000
+      },
+      {
+        "key": "showAgentParty",
+        "title": "Show working / total agents",
+        "description": "Show the observed Working and total Agent counts as party size when coverage is complete. Manual Party max overrides this.",
+        "type": "boolean",
+        "default": true
       },
       {
         "key": "partyMax",

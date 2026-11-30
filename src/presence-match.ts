@@ -58,7 +58,7 @@ export function normalizeImage(value: string): string | undefined {
   return undefined;
 }
 
-/** Small image is an uploaded asset key. A URL is a scraped logo, so drop it. */
+/** Agent mappings accept uploaded asset keys, not URLs. */
 export function assetKeyOnly(value: string | undefined): string | undefined {
   if (!value || isValidHttpUrl(value)) return undefined;
   return value;

@@ -1,4 +1,5 @@
 import { activityTypeCode, statusDisplayCode } from "./activity-fields.js";
+import { agentImage } from "./agent-images.js";
 import type { PluginConfig } from "./config.js";
 import { harnessImageKey } from "./harness-images.js";
 import {
@@ -126,12 +127,15 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
     ),
   );
   const mappedImage = harnessImageKey(
-    snapshot.harnessId ?? "",
+    snapshot.leadAgent ?? "",
     config.harnessImages,
   );
   const smallImage = mappedImage
     ? assetKeyOnly(normalizeImage(mappedImage))
-    : normalizeImage(renderTemplate(config.smallImage, context));
+    : (normalizeImage(renderTemplate(config.smallImage, context)) ??
+      (config.showAgentImages
+        ? agentImage(snapshot.leadAgent ?? "")
+        : undefined));
   const largeText = largeImage
     ? sanitizeText(
         renderTemplate(config.largeImageText, context),
@@ -172,8 +176,22 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
     );
   }
   const partyId = renderTemplate(config.partyId, context).trim();
+  const autoSize =
+    config.showAgentParty &&
+    snapshot.coverage === "complete" &&
+    /^\d+$/.test(snapshot.workingCount ?? "") &&
+    /^\d+$/.test(snapshot.agentCount ?? "")
+      ? ([Number(snapshot.workingCount), Number(snapshot.agentCount)] as [
+          number,
+          number,
+        ])
+      : undefined;
+  const validAutoSize =
+    autoSize && autoSize[1] > 0 && autoSize[0] <= autoSize[1]
+      ? autoSize
+      : undefined;
   const party =
-    partyId || config.partyMax > 0
+    partyId || config.partyMax > 0 || validAutoSize
       ? {
           ...(partyId ? { id: partyId } : {}),
           ...(config.partyMax > 0
@@ -183,7 +201,9 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
                   config.partyMax,
                 ] as [number, number],
               }
-            : {}),
+            : validAutoSize
+              ? { size: validAutoSize }
+              : {}),
         }
       : undefined;
   const deadline =

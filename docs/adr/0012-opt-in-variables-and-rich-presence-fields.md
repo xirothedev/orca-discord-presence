@@ -1,5 +1,7 @@
 # Public metadata is opt-in, and Presence uses supported profile fields
 
+The image policy in this decision is superseded by ADR-0014.
+
 ## Context
 
 Discord shows a small number of fields, while Orca's public plugin API exposes useful metadata such as session titles, identifiers, workspace paths, and Agent tasks. Those values may identify a person's work. Discord Rich Presence also supports image and text links, timestamps, party metadata, and buttons. Join and spectate secrets need a real action in the receiving app.

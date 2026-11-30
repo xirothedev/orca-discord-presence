@@ -48,9 +48,9 @@ test("default templates lead with working count and the Lead agent", () => {
     lastActivityAtMs: now,
   });
   expect(built.suppressed).toBe(false);
-  expect(built.activity?.details).toBe("Working agents: ~3");
+  expect(built.activity?.details).toBe("~3 working");
   expect(built.activity?.state).toBe("codex · Running");
-  expect(built.activity?.assets).toBeUndefined();
+  expect(built.activity?.assets?.small_image).toContain("chatgpt.com");
 });
 
 test("a suppressed workspace clears presence", () => {
@@ -87,7 +87,10 @@ test("private and unknown remotes hide the repository link unless allowlisted", 
     sessionStartedAtMs: now,
     lastActivityAtMs: now,
   });
-  expect(built.activity?.buttons).toBeUndefined();
+  expect(built.activity?.buttons?.map((button) => button.label)).toEqual([
+    "Get Orca",
+    "Discord Presence",
+  ]);
 });
 
 test("a public https remote shows View Repository, and a bad remote does not", () => {
@@ -100,6 +103,7 @@ test("a public https remote shows View Repository, and a bad remote does not", (
   });
   expect(built.activity?.buttons).toEqual([
     { label: "View Repository", url: "https://github.com/acme/billing" },
+    { label: "Get Orca", url: "https://github.com/stablyai/orca" },
   ]);
   expect(
     shouldShowRepoButton(
@@ -172,7 +176,7 @@ test("idle presence can clear or switch templates, and Running never goes idle",
     snapshot: snapshot({ agentStatus: "Running" }),
   });
   expect(running.suppressed).toBe(false);
-  expect(running.activity?.details).toBe("Working agents:");
+  expect(running.activity?.details).toBe("Agent activity unavailable");
 });
 
 test("image URLs pass through, asset keys pass through, and junk images are dropped", () => {
@@ -192,7 +196,7 @@ test("image URLs pass through, asset keys pass through, and junk images are drop
   );
   expect(built.activity?.assets?.small_image).toBe("orca-small");
   expect(built.activity?.assets?.large_text).toBe("Orca");
-  expect(built.activity?.assets?.small_text).toBe("Running");
+  expect(built.activity?.assets?.small_text).toBe("No agent · Idle");
   const dropped = buildPresence({
     config: config({ largeImage: "not an image" }),
     snapshot: snapshot(),
@@ -273,7 +277,7 @@ test("a harness asset key beats the static small image", () => {
       smallImage: "orca-small",
       harnessImages: { codex: "codex-badge" },
     }),
-    snapshot: snapshot({ harnessId: "codex" }),
+    snapshot: snapshot({ leadAgent: "codex" }),
     nowMs: now,
     sessionStartedAtMs: now,
     lastActivityAtMs: now,
@@ -324,7 +328,7 @@ test("an empty idle large image keeps the active picture", () => {
 });
 
 test("the shipped template has no workspace or repository focus", () => {
-  expect(defaultConfig.detailsTemplate).toBe("Working agents: {working_count}");
+  expect(defaultConfig.detailsTemplate).toBe("{agent_summary}");
   expect(defaultConfig.stateTemplate).toBe(
     "{lead_agent} · {lead_agent_status}",
   );
@@ -341,7 +345,7 @@ test("the shipped template has no workspace or repository focus", () => {
     sessionStartedAtMs: now,
     lastActivityAtMs: now,
   });
-  expect(built.activity?.details).toBe("Working agents: 3");
+  expect(built.activity?.details).toBe("3 working");
   expect(built.activity?.state).toBe("codex · Running");
 });
 

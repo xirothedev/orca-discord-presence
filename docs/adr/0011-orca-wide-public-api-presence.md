@@ -1,5 +1,7 @@
 # Presence aggregates public Orca app data
 
+The default card details in this decision are extended by ADR-0014.
+
 ## Context
 
 The previous default card represented one focused workspace. Orca developers can run Agents across workspaces and hosts, so that card did not represent the app's current activity. Orca's renderer has richer dashboard and focus state, but the plugin Host API does not expose all of it.
