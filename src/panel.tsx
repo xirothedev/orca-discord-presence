@@ -24,6 +24,7 @@ import {
 } from "orca";
 import type { PresencePreviewPayload } from "./protocol";
 import { PRESENCE_VARIABLES } from "./presence-variables";
+import { REPORTING_PERIOD_OPTIONS } from "./reporting-periods";
 
 const preview = atom<PresencePreviewPayload | null>(null);
 const values = atom<Record<string, unknown>>({});
@@ -292,14 +293,7 @@ export default function Panel() {
           <Select
             label="Reporting period"
             value={str(current, "reportingPeriod")}
-            options={[
-              { value: "session", label: "Session" },
-              { value: "today", label: "Today" },
-              { value: "week", label: "Last 7 days" },
-              { value: "month", label: "Last 30 days" },
-              { value: "all", label: "All available" },
-              { value: "custom", label: "Custom days" },
-            ]}
+            options={REPORTING_PERIOD_OPTIONS}
             onChange={(value) => save("reportingPeriod", value)}
           />
           <Input

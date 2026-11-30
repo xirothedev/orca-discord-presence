@@ -1,4 +1,8 @@
-import type { ReportingPeriod } from "./config.js";
+import type { ReportingPeriod } from "./reporting-periods.js";
+import {
+  customPeriodLabel,
+  REPORTING_PERIOD_LABELS,
+} from "./reporting-periods.js";
 import type { RecentSession } from "./global-adapter.js";
 import { shortTokenTotal } from "./short-token-total.js";
 
@@ -71,16 +75,22 @@ export function reportingWindow(input: {
     case "today": {
       const date = new Date(input.nowMs);
       date.setHours(0, 0, 0, 0);
-      return { startMs: date.getTime(), label: "Today" };
+      return { startMs: date.getTime(), label: REPORTING_PERIOD_LABELS.today };
     }
     case "week":
-      return { startMs: input.nowMs - 7 * DAY_MS, label: "Last 7 days" };
+      return {
+        startMs: input.nowMs - 7 * DAY_MS,
+        label: REPORTING_PERIOD_LABELS.week,
+      };
     case "month":
-      return { startMs: input.nowMs - 30 * DAY_MS, label: "Last 30 days" };
+      return {
+        startMs: input.nowMs - 30 * DAY_MS,
+        label: REPORTING_PERIOD_LABELS.month,
+      };
     case "custom":
       return {
         startMs: input.nowMs - input.customDays * DAY_MS,
-        label: "Last " + input.customDays + " days",
+        label: customPeriodLabel(input.customDays),
       };
     case "all": {
       const candidates = [
@@ -95,7 +105,10 @@ export function reportingWindow(input: {
     }
     case "session":
     default:
-      return { startMs: input.sessionStartedAtMs, label: "Session" };
+      return {
+        startMs: input.sessionStartedAtMs,
+        label: REPORTING_PERIOD_LABELS.session,
+      };
   }
 }
 

@@ -59,6 +59,27 @@ export interface PresenceDataInput {
   coverageNotes?: readonly string[];
 }
 
+export const COVERAGE_NOTES = {
+  workspaceListTruncated: "workspace-list-truncated",
+  workspaceStatusTruncated: "workspace-status-truncated",
+  agentReadFailed: "agent-read-failed",
+  agentListCapReached: "agent-list-cap-reached",
+  workspaceListUnsupported: "workspace-list-unsupported",
+  agentListUnsupported: "agent-list-unsupported",
+  agentWorkspaceFilterUnsupported: "agent-workspace-filter-unsupported",
+  sessionHistoryUnsupported: "session-history-unsupported",
+  sessionHistoryReadFailed: "session-history-read-failed",
+  noWorkspacesListed: "no-workspaces-listed",
+} as const;
+
+const UNSUPPORTED_NOTES: readonly string[] = [
+  COVERAGE_NOTES.workspaceListUnsupported,
+  COVERAGE_NOTES.agentListUnsupported,
+  COVERAGE_NOTES.agentWorkspaceFilterUnsupported,
+  COVERAGE_NOTES.sessionHistoryUnsupported,
+  COVERAGE_NOTES.sessionHistoryReadFailed,
+];
+
 export function qualifyWorkspaceId(
   hostId: string | null | undefined,
   id: string,
@@ -103,7 +124,8 @@ export function aggregatePresenceData(input: PresenceDataInput): PresenceData {
       ? "complete"
       : coverageNotes.some(
             (note) =>
-              note.endsWith("-unsupported") || note === "no-workspaces-listed",
+              UNSUPPORTED_NOTES.includes(note) ||
+              note === COVERAGE_NOTES.noWorkspacesListed,
           )
         ? "unknown"
         : "partial";
@@ -158,16 +180,19 @@ function collectCoverageNotes(
   agents: readonly PresenceAgent[],
 ): string[] {
   const notes: string[] = [];
-  if (input.workspaceTruncated) notes.push("workspace-list-truncated");
-  if (input.statusTruncated) notes.push("workspace-status-truncated");
-  if (input.failedWorkspaceIds.length > 0) notes.push("agent-read-failed");
+  if (input.workspaceTruncated)
+    notes.push(COVERAGE_NOTES.workspaceListTruncated);
+  if (input.statusTruncated)
+    notes.push(COVERAGE_NOTES.workspaceStatusTruncated);
+  if (input.failedWorkspaceIds.length > 0)
+    notes.push(COVERAGE_NOTES.agentReadFailed);
   const countsByWorkspace = new Map<string, number>();
   for (const agent of agents) {
     const key = (agent.hostId ?? "") + "\u0000" + agent.workspaceId;
     countsByWorkspace.set(key, (countsByWorkspace.get(key) ?? 0) + 1);
   }
   if ([...countsByWorkspace.values()].some((count) => count >= 50))
-    notes.push("agent-list-cap-reached");
+    notes.push(COVERAGE_NOTES.agentListCapReached);
   for (const note of input.coverageNotes ?? [])
     if (!notes.includes(note)) notes.push(note);
   return notes;

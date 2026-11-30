@@ -8,31 +8,7 @@ import { shortTokenTotal } from "./short-token-total.js";
 
 export const DISCORD_EMPTY = "\u200b\u200b";
 
-export interface TemplateContext {
-  [key: string]: string | undefined;
-  app_name?: string;
-  agent_name?: string;
-  agent_status?: string;
-  worktree?: string;
-  workspace?: string;
-  git_branch?: string;
-  git_repo?: string;
-  git_owner?: string;
-  git_url?: string;
-  file_name?: string;
-  file_extension?: string;
-  lang?: string;
-  Lang?: string;
-  LANG?: string;
-  empty?: string;
-  working_count?: string;
-  dashboard_count?: string;
-  token_total?: string;
-  agent_count?: string;
-  text_1?: string;
-  text_2?: string;
-  text_3?: string;
-}
+export type TemplateContext = Record<string, string | undefined>;
 
 const TOKEN = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
 

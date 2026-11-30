@@ -25,11 +25,20 @@ import {
 import {
   reconcileWorkingIntervals,
   summarizeHistory,
-  type WorkingInterval,
 } from "./presence-history.js";
 import { mergeGlobalPresence } from "./presence-snapshot.js";
 import type { PresencePreviewPayload } from "./presence-preview.js";
-import { buildTemplateContext } from "./template-context.js";
+import { buildPreview, emptyPreview } from "./runtime-preview.js";
+import { buildStatusBarState } from "./runtime-status.js";
+import {
+  persistHistory,
+  readHistory,
+  readRuntimeConfig,
+  readSession,
+  writeSession,
+  type HistoryRecord,
+  type SessionRecord,
+} from "./runtime-storage.js";
 
 /**
  * Worker entry. Orca calls the default export, not a named activate export.
@@ -56,17 +65,6 @@ interface OrcaWorker extends OrcaHost {
   };
 }
 
-interface SessionRecord {
-  startedAt: number;
-  workspaceKey: string;
-}
-
-interface HistoryRecord {
-  intervals: WorkingInterval[];
-}
-
-const SESSION_KEY = "session";
-const HISTORY_KEY = "presence-history";
 const PREVIEW_EVENT = "presence.changed";
 const PREVIEW_REQUEST = "presence.preview";
 const REFRESH_MS = 15_000;
@@ -140,8 +138,8 @@ class Runtime {
     this.registerPanelHandlers();
     this.refreshTimer = setInterval(() => this.scheduleRefresh(), REFRESH_MS);
     this.refreshTimer.unref?.();
-    this.session = await this.readSession();
-    this.history = await this.readHistory();
+    this.session = await readSession(this.orca);
+    this.history = await readHistory(this.orca);
     await this.refresh();
     if (this.config.enabled && !isPlaceholderClientId(this.config.clientId))
       this.client.start();
@@ -180,7 +178,7 @@ class Runtime {
 
   private async refresh(): Promise<void> {
     if (this.stopped) return;
-    this.config = await this.readConfig();
+    this.config = await readRuntimeConfig(this.orca, this.config);
     this.client.setClientId(this.config.clientId);
     const global = await readGlobalPresence(this.orca);
     this.global = global;
@@ -197,19 +195,22 @@ class Runtime {
         history,
         this.config,
       );
-      this.preview = {
-        ...this.previewBase(global, snapshot),
+      this.preview = buildPreview({
+        config: this.config,
+        global,
+        snapshot,
+        connection: this.client.getConnectionState(),
         activity: null,
         suppressed: true,
         reason: "disabled",
-      };
+      });
       await this.updateStatusBar();
       this.postPreview();
       return;
     }
     this.client.start();
     this.observeWorkingIntervals(global.presence.agents, now);
-    await this.persistHistory();
+    await persistHistory(this.orca, this.history);
     const focusedAgents = await this.listAgents();
     const base = await readOrcaSnapshot(this.orca, focusedAgents);
     const history = this.summarizeGlobal(global, now);
@@ -234,7 +235,7 @@ class Runtime {
       this.session.workspaceKey !== key
     ) {
       this.session = { startedAt, workspaceKey: key };
-      await this.writeSession(this.session);
+      await writeSession(this.orca, this.session);
     }
     const built = buildPresence({
       config: this.config,
@@ -245,12 +246,15 @@ class Runtime {
     });
     this.client.setActivity(built.activity);
     this.statusMode = built.suppressed ? "off" : built.idle ? "idle" : "on";
-    this.preview = {
-      ...this.previewBase(global, snapshot),
+    this.preview = buildPreview({
+      config: this.config,
+      global,
+      snapshot,
+      connection: this.client.getConnectionState(),
       activity: built.activity,
       suppressed: built.suppressed,
-      ...(built.reason ? { reason: built.reason } : {}),
-    };
+      reason: built.reason,
+    });
     await this.updateStatusBar();
     this.postPreview();
   }
@@ -268,47 +272,11 @@ class Runtime {
     });
   }
 
-  private previewBase(
-    global: GlobalPresenceSnapshot,
-    snapshot: WorkspaceSnapshot,
-  ): Omit<PresencePreviewPayload, "activity" | "suppressed" | "reason"> {
-    return {
-      enabled: this.config.enabled,
-      configured: !isPlaceholderClientId(this.config.clientId),
-      connection: this.client.getConnectionState(),
-      coverage: global.presence.coverage,
-      coverageNotes: global.presence.coverageNotes,
-      period: this.config.reportingPeriod,
-      variables: this.variableValues(snapshot),
-    };
-  }
-
-  private variableValues(snapshot: WorkspaceSnapshot): Record<string, string> {
-    const context = buildTemplateContext(this.config, snapshot);
-    return Object.fromEntries(
-      Object.entries(context)
-        .filter(([, value]) => typeof value === "string")
-        .map(([key, value]) => [key, value ?? ""]),
-    );
-  }
-
-  private emptyPreview(): PresencePreviewPayload {
-    return {
-      enabled: this.config.enabled,
-      configured: !isPlaceholderClientId(this.config.clientId),
-      connection: this.client.getConnectionState(),
-      coverage: "unknown",
-      coverageNotes: [],
-      period: this.config.reportingPeriod,
-      variables: {},
-      activity: null,
-      suppressed: true,
-      reason: "disabled",
-    };
-  }
-
   private currentPreview(): PresencePreviewPayload {
-    return this.preview ?? this.emptyPreview();
+    return (
+      this.preview ??
+      emptyPreview(this.config, this.client.getConnectionState())
+    );
   }
 
   private postPreview(): void {
@@ -436,123 +404,19 @@ class Runtime {
     }
   }
 
-  private async readConfig(): Promise<PluginConfig> {
-    if (!this.orca.host.has("settings.get")) return parseConfig(undefined);
-    try {
-      const result = (await this.orca.host.call("settings.get", {})) as {
-        settings?: Record<string, unknown>;
-      };
-      return parseConfig(result.settings);
-    } catch (error) {
-      this.orca.log(error instanceof Error ? error.message : String(error));
-      return this.config;
-    }
-  }
-
-  private async readSession(): Promise<SessionRecord | undefined> {
-    if (!this.orca.host.has("storage.get")) return undefined;
-    try {
-      const result = (await this.orca.host.call("storage.get", {
-        key: SESSION_KEY,
-      })) as { value?: SessionRecord };
-      const value = result.value;
-      if (
-        !value ||
-        typeof value.startedAt !== "number" ||
-        typeof value.workspaceKey !== "string"
-      )
-        return undefined;
-      return value;
-    } catch (error) {
-      this.orca.log(error instanceof Error ? error.message : String(error));
-      return undefined;
-    }
-  }
-
-  private async writeSession(session: SessionRecord): Promise<void> {
-    if (!this.orca.host.has("storage.set")) return;
-    try {
-      await this.orca.host.call("storage.set", {
-        key: SESSION_KEY,
-        value: session,
-      });
-    } catch (error) {
-      this.orca.log(error instanceof Error ? error.message : String(error));
-    }
-  }
-
-  private async readHistory(): Promise<HistoryRecord> {
-    if (!this.orca.host.has("storage.get")) return { intervals: [] };
-    try {
-      const result = (await this.orca.host.call("storage.get", {
-        key: HISTORY_KEY,
-      })) as { value?: HistoryRecord };
-      const intervals = result.value?.intervals;
-      if (!Array.isArray(intervals)) return { intervals: [] };
-      return {
-        intervals: intervals.filter(
-          (interval) =>
-            interval &&
-            typeof interval.agentKey === "string" &&
-            typeof interval.workspaceId === "string" &&
-            typeof interval.startedAt === "number" &&
-            (interval.endedAt === null || typeof interval.endedAt === "number"),
-        ),
-      };
-    } catch (error) {
-      this.orca.log(error instanceof Error ? error.message : String(error));
-      return { intervals: [] };
-    }
-  }
-
-  private async persistHistory(): Promise<void> {
-    if (!this.orca.host.has("storage.set")) return;
-    try {
-      await this.orca.host.call("storage.set", {
-        key: HISTORY_KEY,
-        value: this.history,
-      });
-    } catch (error) {
-      this.orca.log(error instanceof Error ? error.message : String(error));
-    }
-  }
-
   private async updateStatusBar(): Promise<void> {
     if (!this.orca.host.has("statusBar.update")) return;
-    const connection = this.client.getConnectionState();
-    const text =
-      this.statusMode === "off"
-        ? "RPC off"
-        : connection === "connected"
-          ? this.statusMode === "idle"
-            ? "RPC idle"
-            : "RPC on"
-          : connection === "connecting"
-            ? "RPC connecting"
-            : "RPC offline";
-    const coverage = this.global?.presence.coverage ?? "unknown";
-    const notes = this.global?.presence.coverageNotes.join(", ") ?? "";
-    const tooltip = [
-      "Orca Discord RPC",
-      "Discord " + connection,
-      coverage + " data coverage",
-      notes,
-      "Period: " + this.config.reportingPeriod,
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    const state = buildStatusBarState({
+      mode: this.statusMode,
+      connection: this.client.getConnectionState(),
+      coverage: this.global?.presence.coverage ?? "unknown",
+      notes: this.global?.presence.coverageNotes.join(", ") ?? "",
+      period: this.config.reportingPeriod,
+    });
     try {
       await this.orca.host.call("statusBar.update", {
         id: "connection",
-        text,
-        icon: connection === "connected" ? "activity" : "warning",
-        tone:
-          this.statusMode === "off"
-            ? "neutral"
-            : connection === "connected"
-              ? "success"
-              : "warning",
-        tooltip,
+        ...state,
         visible: true,
       });
     } catch (error) {

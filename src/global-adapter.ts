@@ -1,5 +1,6 @@
 import {
   aggregatePresenceData,
+  COVERAGE_NOTES,
   qualifyWorkspaceId,
   type PresenceAgent,
   type PresenceData,
@@ -97,7 +98,7 @@ export async function readGlobalPresence(
   let statusTruncated = false;
 
   if (!host.host.has("workspace.list")) {
-    coverageNotes.push("workspace-list-unsupported");
+    coverageNotes.push(COVERAGE_NOTES.workspaceListUnsupported);
   } else {
     const listed = await callHost<{
       workspaces?: WorkspaceListRow[];
@@ -135,9 +136,9 @@ export async function readGlobalPresence(
   const agents: PresenceAgent[] = [];
   const failedWorkspaceIds: string[] = [];
   if (rows.length === 0) {
-    coverageNotes.push("no-workspaces-listed");
+    coverageNotes.push(COVERAGE_NOTES.noWorkspacesListed);
   } else if (!host.host.has("agents.list")) {
-    coverageNotes.push("agent-list-unsupported");
+    coverageNotes.push(COVERAGE_NOTES.agentListUnsupported);
   } else if (apiAtLeast(host, 10)) {
     for (const row of rows) {
       const workspaceId = qualifyWorkspaceId(row.hostId, row.id);
@@ -174,7 +175,7 @@ export async function readGlobalPresence(
   } else {
     // Without host API 1.10, agents.list cannot be scoped to a workspace.
     // Do not invent a focused-workspace identity for the result.
-    coverageNotes.push("agent-workspace-filter-unsupported");
+    coverageNotes.push(COVERAGE_NOTES.agentWorkspaceFilterUnsupported);
   }
 
   let sessions: readonly RecentSession[] = [];
@@ -190,10 +191,10 @@ export async function readGlobalPresence(
       sessions = listed.sessions ?? [];
       sessionsTruncated = listed.truncated === true;
     } else {
-      coverageNotes.push("session-history-read-failed");
+      coverageNotes.push(COVERAGE_NOTES.sessionHistoryReadFailed);
     }
   } else {
-    coverageNotes.push("session-history-unsupported");
+    coverageNotes.push(COVERAGE_NOTES.sessionHistoryUnsupported);
   }
 
   const presence = aggregatePresenceData({

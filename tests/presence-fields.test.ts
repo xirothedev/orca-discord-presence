@@ -161,3 +161,13 @@ test("public workspace status fields populate variables without changing idle de
   expect(context.lead_workspace_terminals).toBe("3");
   expect(context.lead_workspace_last_activity).toBe("500");
 });
+
+test("the variable catalog, template context, and README stay in sync", async () => {
+  const context = buildTemplateContext(defaultConfig, emptySnapshot());
+  const catalogKeys = PRESENCE_VARIABLES.map((variable) => variable.key);
+  expect([...Object.keys(context)].sort()).toEqual([...catalogKeys].sort());
+  const readme = await Bun.file(
+    new URL("../README.md", import.meta.url),
+  ).text();
+  for (const key of catalogKeys) expect(readme).toContain("`{" + key + "}`");
+});

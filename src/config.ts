@@ -1,5 +1,9 @@
 import type { ActivityTypeName, StatusDisplayName } from "./activity-fields.js";
 import { parseActivityType, parseStatusDisplay } from "./activity-fields.js";
+import {
+  REPORTING_PERIODS,
+  type ReportingPeriod,
+} from "./reporting-periods.js";
 import { parseHarnessImages } from "./harness-images.js";
 
 /**
@@ -14,13 +18,7 @@ export const MAX_IDLE_TIMEOUT_SECONDS = 86_400;
 export const MAX_CUSTOM_DAYS = 365;
 
 export type IdleAction = "show_idle" | "clear";
-export type ReportingPeriod =
-  | "session"
-  | "today"
-  | "week"
-  | "month"
-  | "all"
-  | "custom";
+export type { ReportingPeriod } from "./reporting-periods.js";
 
 export interface PluginConfig {
   enabled: boolean;
@@ -103,15 +101,6 @@ export const defaultConfig: PluginConfig = {
   reportingPeriod: "session",
   customDays: 7,
 };
-
-const REPORTING_PERIODS: readonly ReportingPeriod[] = [
-  "session",
-  "today",
-  "week",
-  "month",
-  "all",
-  "custom",
-];
 
 export function parseList(value: unknown): string[] {
   if (Array.isArray(value)) {
