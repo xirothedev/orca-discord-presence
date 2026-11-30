@@ -212,9 +212,9 @@ test("the CodeQL gate resolves PR-filtered rule severities and fails closed", as
     ],
   };
   assert.deepEqual(await highFindings(prFiltered), []);
-  await assert.rejects(
+  assert.throws(
     () => ruleSeverity("js/not-a-real-rule"),
-    /Cannot verify CodeQL rule severity/,
+    /absent from the pinned severity map/,
   );
   await assert.rejects(() => highFindings({}));
 });

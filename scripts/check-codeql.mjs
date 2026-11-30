@@ -2,34 +2,19 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const severityCache = new Map();
+const severities = JSON.parse(
+  await readFile(
+    new URL("../ci/codeql-severities.json", import.meta.url),
+    "utf8",
+  ),
+);
 
-export async function ruleSeverity(ruleId) {
-  if (severityCache.has(ruleId)) return severityCache.get(ruleId);
+export function ruleSeverity(ruleId) {
+  const severity = severities[ruleId];
   assert.ok(
-    /^[a-z0-9][a-z0-9/-]*$/.test(ruleId),
-    "Invalid CodeQL security rule ID",
+    Number.isFinite(severity),
+    `CodeQL rule is absent from the pinned severity map: ${ruleId}`,
   );
-  const [language, ...parts] = ruleId.split("/");
-  assert.ok(
-    language && parts.length > 0 && !ruleId.includes(".."),
-    "Invalid CodeQL rule ID",
-  );
-  const languageName = language === "js" ? "javascript" : language;
-  const query = ruleId.replace("/", "-");
-  const response = await fetch(
-    `https://codeql.github.com/codeql-query-help/${languageName}/${query}/`,
-    { signal: AbortSignal.timeout(30_000) },
-  );
-  assert.ok(
-    response.ok,
-    `Cannot verify CodeQL rule severity: ${ruleId} (HTTP ${response.status} at ${response.url})`,
-  );
-  const html = await response.text();
-  const match = /Security severity:\s*([0-9]+(?:\.[0-9]+)?)/i.exec(html);
-  assert.ok(match, `CodeQL rule has no severity: ${ruleId}`);
-  const severity = Number(match[1]);
-  severityCache.set(ruleId, severity);
   return severity;
 }
 
