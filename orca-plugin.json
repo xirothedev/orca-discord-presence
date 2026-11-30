@@ -6,13 +6,13 @@
   "publisher": "xirothedev",
   "name": "Orca Discord RPC",
   "version": "0.0.1",
-  "description": "Stream the focused Orca workspace, git worktree, and coding-agent status to a local Discord client.",
+  "description": "Stream app-wide Orca activity, work time, and coding-agent status to a local Discord client.",
   "author": {
     "name": "Xiro The Dev"
   },
   "license": "MIT",
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.260"
   },
   "pluginApi": 1,
   "main": "src/index.ts",
@@ -34,7 +34,20 @@
         "when": "workspace"
       }
     ],
-    "events": [{ "on": "workspace.changed" }, { "on": "agent.status.changed" }],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "workspace.created"
+      },
+      {
+        "on": "workspace.removed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ],
     "settings": [
       {
         "key": "enabled",
@@ -64,22 +77,24 @@
         "key": "detailsTemplate",
         "title": "Details template",
         "type": "string",
-        "default": "Working on {workspace}",
-        "maxLength": 256
+        "default": "{agent_summary}",
+        "maxLength": 256,
+        "description": "Default shows working, waiting, and blocked agent counts."
       },
       {
         "key": "stateTemplate",
         "title": "State template",
         "type": "string",
-        "default": "Branch: {git_branch} • {agent_name} ({agent_status})",
-        "maxLength": 256
+        "default": "{lead_agent} · {lead_agent_status}",
+        "maxLength": 256,
+        "description": "Default shows the Lead agent: a representative Agent, not the focused one."
       },
       {
         "key": "largeImage",
         "title": "Large image",
-        "description": "Discord asset key, or an http(s) image URL.",
+        "description": "Uploaded asset key, or an http(s) image URL you supply.",
         "type": "string",
-        "default": "",
+        "default": "https://raw.githubusercontent.com/stablyai/orca/515992d9fbca47853add55d5ab2b44f065eb2ac6/resources/build/icon.png",
         "maxLength": 512
       },
       {
@@ -92,16 +107,32 @@
       {
         "key": "smallImage",
         "title": "Small image",
-        "description": "Discord asset key, or an http(s) image URL.",
+        "description": "Uploaded asset key or an http(s) image URL you supply.",
         "type": "string",
         "default": "",
         "maxLength": 512
       },
       {
+        "key": "harnessImages",
+        "title": "Harness images",
+        "description": "One agent id and uploaded asset key per line, as id=key. URLs are ignored. Overrides the default Lead agent image.",
+        "type": "string",
+        "default": "",
+        "multiline": true,
+        "maxLength": 4000
+      },
+      {
+        "key": "showAgentImages",
+        "title": "Show Lead agent image",
+        "description": "Use a public image for the Lead agent when no custom image is set.",
+        "type": "boolean",
+        "default": true
+      },
+      {
         "key": "smallImageText",
         "title": "Small image text",
         "type": "string",
-        "default": "{agent_name} ({agent_status})",
+        "default": "{lead_agent} · {lead_agent_status}",
         "maxLength": 256
       },
       {
@@ -137,7 +168,7 @@
         "title": "Custom button label",
         "description": "Optional second button. Supports template variables.",
         "type": "string",
-        "default": "",
+        "default": "Get Orca",
         "maxLength": 32
       },
       {
@@ -145,8 +176,133 @@
         "title": "Custom button URL",
         "description": "http(s) URL for the custom button. Supports template variables.",
         "type": "string",
-        "default": "",
+        "default": "https://github.com/stablyai/orca",
         "maxLength": 512
+      },
+      {
+        "key": "button2Label",
+        "title": "Second custom button label",
+        "description": "Optional second button; supports template variables.",
+        "type": "string",
+        "default": "Discord Presence",
+        "maxLength": 32
+      },
+      {
+        "key": "button2Url",
+        "title": "Second custom button URL",
+        "description": "http(s) URL for the second custom button.",
+        "type": "string",
+        "default": "https://github.com/xirothedev/orca-discord-presence",
+        "maxLength": 512
+      },
+      {
+        "key": "activityType",
+        "title": "Activity type",
+        "description": "The verb Discord shows before the application name.",
+        "type": "string",
+        "default": "playing",
+        "enum": ["playing", "listening", "watching", "competing"],
+        "enumLabels": ["Playing", "Listening", "Watching", "Competing"]
+      },
+      {
+        "key": "statusDisplayType",
+        "title": "Member list field",
+        "description": "Which field Discord shows after the verb in the member list. The profile card still shows both lines.",
+        "type": "string",
+        "default": "name",
+        "enum": ["name", "state", "details"],
+        "enumLabels": ["Name", "State", "Details"]
+      },
+      {
+        "key": "partyId",
+        "title": "Party id",
+        "description": "Cosmetic party id; supports template variables. No join or spectate secret is sent.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128
+      },
+      {
+        "key": "partySize",
+        "title": "Party size",
+        "description": "Current party size; used with Party max.",
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000
+      },
+      {
+        "key": "showAgentParty",
+        "title": "Show working / total agents",
+        "description": "Show the observed Working and total Agent counts as party size when coverage is complete. Manual Party max overrides this.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "partyMax",
+        "title": "Party max",
+        "description": "Party capacity; 0 omits the size field.",
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000
+      },
+      {
+        "key": "endTimestampMinutes",
+        "title": "End timestamp offset (minutes)",
+        "description": "0 omits the end timestamp; otherwise start plus this many minutes.",
+        "type": "integer",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1440
+      },
+      {
+        "key": "text1",
+        "title": "Text 1",
+        "description": "Value of {text_1}. Inserted as typed. Variables inside it are not expanded.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128
+      },
+      {
+        "key": "text2",
+        "title": "Text 2",
+        "description": "Value of {text_2}. Inserted as typed.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128
+      },
+      {
+        "key": "text3",
+        "title": "Text 3",
+        "description": "Value of {text_3}. Inserted as typed.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128
+      },
+      {
+        "key": "reportingPeriod",
+        "title": "Reporting period",
+        "description": "Session, today, rolling 7 or 30 days, all available, or custom. Live status stays a snapshot.",
+        "type": "string",
+        "default": "session",
+        "enum": ["session", "today", "week", "month", "all", "custom"],
+        "enumLabels": [
+          "Session",
+          "Today",
+          "Last 7 days",
+          "Last 30 days",
+          "All available",
+          "Custom days"
+        ]
+      },
+      {
+        "key": "customDays",
+        "title": "Custom reporting days",
+        "description": "Used when Reporting period is Custom.",
+        "type": "integer",
+        "default": 7,
+        "minimum": 1,
+        "maximum": 365
       },
       {
         "key": "ignoredWorkspaces",
@@ -227,12 +383,32 @@
         "tooltip": "Orca Discord RPC",
         "command": "discordRpc.toggle"
       }
+    ],
+    "panels": [
+      {
+        "id": "presence",
+        "title": "Discord Presence",
+        "icon": "activity",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
     ]
   },
   "capabilities": [
-    { "kind": "workspace:read" },
-    { "kind": "agent:read" },
-    { "kind": "settings:own" },
-    { "kind": "storage:own" }
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "history:read"
+    }
   ]
 }

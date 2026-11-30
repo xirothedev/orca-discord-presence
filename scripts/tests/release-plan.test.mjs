@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import {
   assertPlanCommit,
   assertReleaseFiles,
   assertVersionOnly,
   catalogContains,
+  minimumOrcaRange,
   pluginId,
   repositoryUrl,
   version,
@@ -26,7 +28,7 @@ const manifest = {
   version: "0.0.1",
   id: "discord-rpc",
   pluginApi: 1,
-  engines: { orca: ">=1.4.248" },
+  engines: { orca: minimumOrcaRange },
 };
 const changelog = "# Changelog\n\n" + plan.notes + "\n";
 const expected = {
@@ -34,7 +36,7 @@ const expected = {
   commit: "b".repeat(40),
   contentHash: "c".repeat(64),
   execution: "trusted-worker",
-  minimumOrca: "1.4.248",
+  minimumOrca: minimumOrcaRange.substring(2),
 };
 const catalog = (release = expected) => ({
   plugins: [
@@ -44,6 +46,22 @@ const catalog = (release = expected) => ({
       releases: [release],
     },
   ],
+});
+
+test("release validation accepts the actual plugin manifest and rejects compatibility drift", async () => {
+  const actual = JSON.parse(
+    await readFile(new URL("../../orca-plugin.json", import.meta.url), "utf8"),
+  );
+  assertReleaseFiles(plan, pkg, actual, changelog, "0.0.1");
+  assert.throws(() =>
+    assertReleaseFiles(
+      plan,
+      pkg,
+      { ...actual, engines: { orca: ">=1.4.248" } },
+      changelog,
+      "0.0.1",
+    ),
+  );
 });
 
 test("release approval rejects malformed, mismatched and synthetic version inputs", () => {

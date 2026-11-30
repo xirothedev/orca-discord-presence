@@ -8,13 +8,13 @@
   },
   "orca": {
     "minimum": {
-      "version": "1.4.248",
-      "commit": "965978bc78bf03a6a43187c1ed28fcffe0e01bb5",
+      "version": "1.4.260",
+      "commit": "3330a89fa30edfd154901546f368ab4d6329962c",
       "files": {
-        "orca-runtime.mjs": "e78a929ea0901b32bdc78123ee1e7c25f623eca12705aa8f321e4b79e2a88ffb",
-        "orca-test-hooks.mjs": "d494d6c2306443a45de7d4347d1a45bc73bd78a0c418b9f1e08d0c3d0da210d7",
-        "orca-test-register.mjs": "ca9c3576bac00e9d0050c988eb9a62a8f47248e15b4128b1a7c166fc3bacf959",
-        "orca-testing.mjs": "2714d3a7b6eca6ef8c459ad6cac1f3adf7283deaa1c5ec115afcf641baf92a64"
+        "orca-runtime.mjs": "2565d7e123ded96bd3f6fcbce83e60429f0fb629d38924ae1a6e28b60619af82",
+        "orca-test-hooks.mjs": "82d75e666f881d8f2dacdcd50aa9fe42f7d929105b2eb0c6c32843a841cb949e",
+        "orca-test-register.mjs": "67353a34b96f9fd840c90d40763951c3df6eac7a5418a00f42ecf74ebcab2246",
+        "orca-testing.mjs": "220661d4339efaf96ef07ad5af99177f9d408aca816e7d84ec065fa90665f8ef"
       }
     },
     "current": {

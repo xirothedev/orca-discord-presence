@@ -12,7 +12,7 @@
     "bun": ">=1.4.5"
   },
   "scripts": {
-    "check": "bun check --no-script && bun check --no-script -p tsconfig.test.json",
+    "check": "bun check --no-script && bun check --no-script -p tsconfig.test.json && bun check --no-script -p tsconfig.panel.json",
     "fmt": "bun fmt --no-script",
     "lint": "bun lint --no-script --tsconfig tsconfig.test.json --max-warnings=0 --allow-unsupported",
     "lint:fix": "bun lint --no-script --fix --allow-unsupported",

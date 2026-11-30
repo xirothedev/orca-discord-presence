@@ -11,3 +11,7 @@ The five canonical role labels are `needs-triage`, `needs-info`, `ready-for-agen
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Presence panel design
+
+For settings-panel UI or user-facing copy changes, read and update `DESIGN.md`.
