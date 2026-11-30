@@ -71,7 +71,7 @@
         "key": "stateTemplate",
         "title": "State template",
         "type": "string",
-        "default": "Branch: {git_branch} • {agent_name} ({agent_status})",
+        "default": "Branch: {git_branch} • {agent_status}",
         "maxLength": 256
       },
       {
@@ -110,7 +110,7 @@
         "key": "smallImageText",
         "title": "Small image text",
         "type": "string",
-        "default": "{agent_name} ({agent_status})",
+        "default": "{agent_status}",
         "maxLength": 256
       },
       {

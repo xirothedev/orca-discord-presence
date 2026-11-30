@@ -45,7 +45,8 @@ test("default templates fill workspace, branch, and agent", () => {
   });
   expect(built.suppressed).toBe(false);
   expect(built.activity?.details).toBe("Working on billing");
-  expect(built.activity?.state).toBe("Branch: main • Claude Code (Running)");
+  expect(built.activity?.state).toBe("Branch: main • Running");
+  expect(built.activity?.assets).toBeUndefined();
 });
 
 test("a suppressed workspace clears presence", () => {
@@ -139,7 +140,7 @@ test("privacy flags redact workspace, branch, and agent status", () => {
   });
   expect(built.activity?.details).toBe("Working on Hidden");
   expect(built.activity?.state ?? "").toMatch(/Branch: Hidden/);
-  expect(built.activity?.state ?? "").toMatch(/\(Hidden\)/);
+  expect(built.activity?.state ?? "").toMatch(/• Hidden/);
 });
 
 test("idle presence can clear or switch templates, and Running never goes idle", () => {
@@ -185,6 +186,8 @@ test("image URLs pass through, asset keys pass through, and junk images are drop
     "https://cdn.example/orca.png",
   );
   expect(built.activity?.assets?.small_image).toBe("orca-small");
+  expect(built.activity?.assets?.large_text).toBe("Orca");
+  expect(built.activity?.assets?.small_text).toBe("Running");
   const dropped = buildPresence({
     config: config({ largeImage: "not an image" }),
     snapshot: snapshot(),
