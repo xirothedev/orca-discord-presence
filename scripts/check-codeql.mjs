@@ -6,13 +6,30 @@ export function highFindings(sarif) {
   assert.ok(Array.isArray(sarif.runs), "Invalid SARIF output");
   assert.ok(sarif.runs.length > 0, "CodeQL returned no analysis runs");
   return sarif.runs.flatMap((run) => {
-    const rules = run.tool?.driver?.rules || [];
+    const rules = new Map(
+      (run.tool?.driver?.rules || []).map((rule, index) => [
+        rule.id || `index:${index}`,
+        rule,
+      ]),
+    );
     return (run.results || []).filter((result) => {
       const rule =
-        rules.find((item) => item.id === result.ruleId) ||
-        rules[result.ruleIndex];
-      assert.ok(rule, "CodeQL result references an unknown rule");
-      return Number(rule?.properties?.["security-severity"] || 0) >= 7;
+        rules.get(result.ruleId) || rules.get(`index:${result.ruleIndex}`);
+      const severity = Number(rule?.properties?.["security-severity"]);
+      if (result.ruleId?.startsWith("js/diagnostics/")) {
+        const problem = result.properties?.["github/alertNumber"];
+        assert.ok(
+          !problem,
+          "CodeQL extraction diagnostics must not be ignored",
+        );
+        return false;
+      }
+      if (!rule) throw new Error("CodeQL result has no known security rule");
+      assert.ok(
+        Number.isFinite(severity),
+        `CodeQL security result lacks severity: ${result.ruleId}`,
+      );
+      return severity >= 7;
     });
   });
 }

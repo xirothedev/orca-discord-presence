@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdir } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkedDownload, pins } from "./orca-assets.mjs";
@@ -12,11 +12,11 @@ export async function orcaCli() {
     "Offline Orca validation uses the Linux server package",
   );
   assert.equal(process.arch, "x64");
-  const root = join(
-    process.env.RUNNER_TEMP || process.env.ORCA_ASSET_CACHE || tmpdir(),
-    "orca-validator",
-  );
-  await mkdir(root, { recursive: true });
+  const base =
+    process.env.RUNNER_TEMP || process.env.ORCA_ASSET_CACHE || tmpdir();
+  await mkdir(base, { recursive: true });
+  const root = await mkdtemp(join(base, "orca-validator-"));
+  await chmod(root, 0o700);
   const archive = await checkedDownload(
     pins.server.url,
     join(root, "server.tar.gz"),

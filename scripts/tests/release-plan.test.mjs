@@ -188,5 +188,20 @@ test("the CodeQL gate recognizes rule severity and refuses missing scanner outpu
     ],
   };
   assert.deepEqual(highFindings(output), [{ ruleId: "js/unsafe" }]);
+  const diagnostic = {
+    runs: [
+      {
+        tool: { driver: { rules: [] } },
+        results: [{ ruleId: "js/diagnostics/successfully-extracted-files" }],
+      },
+    ],
+  };
+  assert.deepEqual(highFindings(diagnostic), []);
+  const diagnosticProblem = structuredClone(diagnostic);
+  diagnosticProblem.runs[0].results[0].properties = { "github/alertNumber": 1 };
+  assert.throws(() => highFindings(diagnosticProblem), /diagnostics/);
+  const unknownRule = structuredClone(output);
+  unknownRule.runs[0].results[0].ruleId = "js/unknown";
+  assert.throws(() => highFindings(unknownRule), /no known security rule/);
   assert.throws(() => highFindings({}));
 });

@@ -40,7 +40,6 @@ jobs:
         run: >-
           node -e 'const title=process.env.PR_TITLE; if(title.length>100 || !/^(feat|fix|perf|revert|docs|style|refactor|test|build|ci|chore)(\([^\r\n)]+\))?!?: [^\r\n]+$/.test(title)) { console.error("Use a Conventional Commit PR title, up to 100 characters"); process.exit(1); }'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'push'
         with:
           fetch-depth: 2
           persist-credentials: false

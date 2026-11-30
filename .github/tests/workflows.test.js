@@ -68,6 +68,7 @@ test("CI covers three real platform lanes and the minimum/current Orca loader", 
   );
   expect(matrix.every((item) => item.node.startsWith("24."))).toBe(true);
   const ci = byName("ci.yml");
+  expect(ci.jobs.changes.steps[0].uses).toBeUndefined();
   expect(ci.jobs.gate.needs).toEqual(["changes", "checks", "security"]);
   expect(ci.jobs.gate.if).toContain("always()");
   expect(ci.jobs.gate.if).toContain("draft != true");
