@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { minimumOrcaRange } from "../release-plan.mjs";
 
 const entry = fileURLToPath(new URL("../release.mjs", import.meta.url));
 
@@ -44,7 +45,7 @@ test("bootstrap prepares a real 0.0.1 release PR without creating tags, and PR e
     id: "discord-rpc",
     version: "0.0.1",
     pluginApi: 1,
-    engines: { orca: ">=1.4.248" },
+    engines: { orca: minimumOrcaRange },
   };
   await writeFile(join(work, "package.json"), JSON.stringify(pkg) + "\n");
   await writeFile(

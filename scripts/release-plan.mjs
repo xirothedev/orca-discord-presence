@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
+import { pins } from "./orca-assets.mjs";
 
 export const repository = "xirothedev/orca-discord-presence";
 export const pluginId = "xirothedev.discord-rpc";
+export const minimumOrcaRange = `>=${pins.orca.minimum.version}`;
 export const repositoryUrl = `https://github.com/${repository}.git`;
 export const releaseFiles = [
   ".release/plan.json",
@@ -42,7 +44,7 @@ export function assertReleaseFiles(plan, pkg, manifest, changelog, expected) {
   assert.equal(manifest.version, expected, "Orca manifest version mismatch");
   assert.equal(manifest.id, "discord-rpc");
   assert.equal(manifest.pluginApi, 1);
-  assert.equal(manifest.engines.orca, ">=1.4.248");
+  assert.equal(manifest.engines.orca, minimumOrcaRange);
   assert.match(plan.baseSha, /^[a-f0-9]{40}$/);
   assert.match(plan.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(

@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
-import { assertReleaseFiles, readJson } from "./release-plan.mjs";
+import {
+  assertReleaseFiles,
+  minimumOrcaRange,
+  readJson,
+} from "./release-plan.mjs";
 
 const pkg = await readJson("package.json");
 const manifest = await readJson("orca-plugin.json");
 assert.equal(pkg.version, manifest.version, "Package and Orca versions differ");
-assert.equal(manifest.engines.orca, ">=1.4.248");
+assert.equal(manifest.engines.orca, minimumOrcaRange);
 assert.equal(manifest.pluginApi, 1);
 try {
   await access(".release/plan.json");
