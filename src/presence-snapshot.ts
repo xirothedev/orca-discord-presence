@@ -33,8 +33,10 @@ export function mergeGlobalPresence(
     coverageNote: presence.coverageNotes.join(", "),
     ...(lead
       ? {
+          // Idle detection uses ADR-0007's four labels; the public variable below does not.
+          agentStatus: focusedAgentStatusLabel(lead.state),
           leadAgent: lead.agent ?? "",
-          leadAgentStatus: statusLabel(lead.state),
+          leadAgentStatus: publicStatusLabel(lead.state),
           ...(lead.taskTitle ? { leadAgentTask: lead.taskTitle } : {}),
           ...(lead.title ? { leadAgentTitle: lead.title } : {}),
           ...(lead.terminalId ? { leadAgentTerminal: lead.terminalId } : {}),
@@ -52,6 +54,33 @@ export function mergeGlobalPresence(
             : {}),
           ...(leadWorkspace.hostId
             ? { leadWorkspaceHost: leadWorkspace.hostId }
+            : {}),
+          leadWorkspaceKind: leadWorkspace.kind,
+          ...(leadWorkspace.project
+            ? { leadWorkspaceProject: leadWorkspace.project }
+            : {}),
+          ...(leadWorkspace.projectId
+            ? { leadWorkspaceProjectId: leadWorkspace.projectId }
+            : {}),
+          ...(leadWorkspace.statusState
+            ? { leadWorkspaceStatus: leadWorkspace.statusState }
+            : {}),
+          ...(leadWorkspace.statusUnread !== undefined
+            ? { leadWorkspaceUnread: String(leadWorkspace.statusUnread) }
+            : {}),
+          ...(leadWorkspace.statusTerminalCount !== undefined
+            ? {
+                leadWorkspaceTerminals: String(
+                  leadWorkspace.statusTerminalCount,
+                ),
+              }
+            : {}),
+          ...(leadWorkspace.statusLastActivityAt !== undefined
+            ? {
+                leadWorkspaceLastActivity: String(
+                  leadWorkspace.statusLastActivityAt,
+                ),
+              }
             : {}),
         }
       : {}),
@@ -83,7 +112,7 @@ export function mergeGlobalPresence(
   };
 }
 
-function statusLabel(state: string): string {
+function publicStatusLabel(state: string): string {
   switch (state) {
     case "working":
       return "Running";
@@ -91,6 +120,22 @@ function statusLabel(state: string): string {
       return "Waiting";
     case "blocked":
       return "Blocked";
+    default:
+      return "Idle";
+  }
+}
+
+export function focusedAgentStatusLabel(
+  state: string,
+): import("./presence-types.js").AgentStatusLabel {
+  switch (state) {
+    case "working":
+      return "Running";
+    case "waiting":
+    case "blocked":
+      return "Waiting";
+    case "thinking":
+      return "Thinking";
     default:
       return "Idle";
   }

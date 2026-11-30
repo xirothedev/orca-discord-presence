@@ -8,7 +8,7 @@ The Orca sidebar panel configures the Discord Presence without requiring users t
 - **Fields**: editable templates for Details, State, image text, image links, timestamps, party metadata, and up to two buttons.
 - **Variables**: searchable variable list with value source and availability notes. Variables are opt-in through the templates.
 - **Statistics**: Reporting period, custom day count, and a note that live Agent values do not change with the period.
-- **Agent images**: user-managed mapping from Orca Agent ids to Discord asset keys or public image URLs.
+- **Agent images**: user-managed mapping from Orca Agent ids to uploaded Discord asset keys.
 
 ## Interaction
 

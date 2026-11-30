@@ -5,10 +5,12 @@ import os from "node:os";
 import path from "node:path";
 
 import type { DiscordActivity } from "./presence-builder.js";
+import type { IpcConnectionState } from "./presence-types.js";
+
+export type { IpcConnectionState } from "./presence-types.js";
 import { activityFingerprint } from "./presence-builder.js";
 
 export const DISCORD_MIN_UPDATE_MS = 15_000;
-export type IpcConnectionState = "disconnected" | "connecting" | "connected";
 export const IPC_OP = {
   HANDSHAKE: 0,
   FRAME: 1,

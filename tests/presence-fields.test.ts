@@ -6,7 +6,9 @@ import { PRESENCE_VARIABLES } from "../src/presence-variables.js";
 import { emptySnapshot } from "../src/presence-types.js";
 import { buildTemplateContext } from "../src/template-context.js";
 import { renderTemplate } from "../src/template-engine.js";
+import { aggregatePresenceData } from "../src/global-presence.js";
 import { summarizeHistory } from "../src/presence-history.js";
+import { mergeGlobalPresence } from "../src/presence-snapshot.js";
 
 const now = 1_700_000_000_000;
 
@@ -102,4 +104,60 @@ test("party, end timestamp, and two custom buttons use supported fields only", (
     { label: "Issues", url: "https://example.com/issues" },
   ]);
   expect(JSON.stringify(built.activity)).not.toContain("secret");
+});
+
+test("public workspace status fields populate variables without changing idle detection", () => {
+  const presence = aggregatePresenceData({
+    workspaces: [
+      {
+        id: "local::a",
+        hostId: "local",
+        name: "alpha",
+        path: "/a",
+        kind: "worktree",
+        project: "alpha-project",
+        statusState: "working",
+        statusUnread: true,
+        statusTerminalCount: 3,
+        statusLastActivityAt: 500,
+      },
+    ],
+    agents: [
+      {
+        workspaceId: "local::a",
+        hostId: "local",
+        agent: "codex",
+        state: "blocked",
+        stateStartedAt: 1,
+      },
+    ],
+    workspaceTruncated: false,
+    statusTruncated: false,
+    failedWorkspaceIds: [],
+  });
+  const history = summarizeHistory({
+    period: "session",
+    customDays: 7,
+    nowMs: now,
+    sessionStartedAtMs: now - 1000,
+    intervals: [],
+    sessions: [],
+    sessionsAvailable: false,
+    sessionsTruncated: false,
+  });
+  const merged = mergeGlobalPresence(
+    { ...emptySnapshot(), agentStatus: "Idle" },
+    presence,
+    history,
+    defaultConfig,
+  );
+  const context = buildTemplateContext(defaultConfig, merged);
+  expect(context.lead_agent_status).toBe("Blocked");
+  expect(context.agent_status).toBe("Waiting");
+  expect(context.lead_workspace_kind).toBe("worktree");
+  expect(context.lead_workspace_project).toBe("alpha-project");
+  expect(context.lead_workspace_status).toBe("working");
+  expect(context.lead_workspace_unread).toBe("true");
+  expect(context.lead_workspace_terminals).toBe("3");
+  expect(context.lead_workspace_last_activity).toBe("500");
 });

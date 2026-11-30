@@ -5,6 +5,8 @@ import type {
   RepoVisibility,
   WorkspaceSnapshot,
 } from "./presence-builder.js";
+import { AGENT_STATE_RANK } from "./global-presence.js";
+import { focusedAgentStatusLabel } from "./presence-snapshot.js";
 import { viewedHarness } from "./viewed-harness.js";
 
 /**
@@ -71,33 +73,14 @@ export interface AgentObservation {
 }
 
 export function mapAgentStatus(state: string | undefined): AgentStatusLabel {
-  switch (state) {
-    case "working":
-      return "Running";
-    case "blocked":
-    case "waiting":
-      return "Waiting";
-    case "thinking":
-      return "Thinking";
-    case "done":
-      return "Idle";
-    default:
-      return "Idle";
-  }
+  return focusedAgentStatusLabel(state ?? "");
 }
-
-const STATE_RANK: Record<OrcaAgentRow["state"], number> = {
-  working: 0,
-  waiting: 1,
-  blocked: 2,
-  done: 3,
-};
 
 export function pickPrimaryAgent(
   agents: readonly AgentObservation[],
 ): AgentObservation | undefined {
   return [...agents].sort((left, right) => {
-    const rank = STATE_RANK[left.state] - STATE_RANK[right.state];
+    const rank = AGENT_STATE_RANK[left.state] - AGENT_STATE_RANK[right.state];
     return rank !== 0 ? rank : right.stateStartedAt - left.stateStartedAt;
   })[0];
 }

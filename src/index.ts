@@ -4,12 +4,12 @@ import {
   serializeList,
   type PluginConfig,
 } from "./config.js";
-import { DiscordIpcClient, type IpcConnectionState } from "./discord-ipc.js";
+import { DiscordIpcClient } from "./discord-ipc.js";
 import {
   readGlobalPresence,
   type GlobalPresenceSnapshot,
 } from "./global-adapter.js";
-import type { PresenceAgent } from "./global-presence.js";
+import { agentIdentity, type PresenceAgent } from "./global-presence.js";
 import {
   readOrcaSnapshot,
   workspaceKey,
@@ -28,6 +28,7 @@ import {
   type WorkingInterval,
 } from "./presence-history.js";
 import { mergeGlobalPresence } from "./presence-snapshot.js";
+import type { PresencePreviewPayload } from "./presence-preview.js";
 import { buildTemplateContext } from "./template-context.js";
 
 /**
@@ -64,19 +65,6 @@ interface HistoryRecord {
   intervals: WorkingInterval[];
 }
 
-export interface PresencePreview {
-  enabled: boolean;
-  configured: boolean;
-  connection: IpcConnectionState;
-  coverage: string;
-  coverageNotes: readonly string[];
-  period: string;
-  variables: Record<string, string>;
-  activity: ReturnType<typeof buildPresence>["activity"];
-  suppressed: boolean;
-  reason?: string | undefined;
-}
-
 const SESSION_KEY = "session";
 const HISTORY_KEY = "presence-history";
 const PREVIEW_EVENT = "presence.changed";
@@ -104,7 +92,7 @@ class Runtime {
   private snapshot: WorkspaceSnapshot | undefined;
   private global: GlobalPresenceSnapshot | undefined;
   private history: HistoryRecord = { intervals: [] };
-  private preview: PresencePreview | undefined;
+  private preview: PresencePreviewPayload | undefined;
   private statusMode: "on" | "off" | "idle" = "off";
   private session: SessionRecord | undefined;
   private lastActivityAt = Date.now();
@@ -197,6 +185,8 @@ class Runtime {
     const global = await readGlobalPresence(this.orca);
     this.global = global;
     const now = Date.now();
+    // Global working Agents keep the shipped card alive even without a focus event.
+    if (global.presence.counts.working > 0) this.lastActivityAt = now;
     if (!this.config.enabled || isPlaceholderClientId(this.config.clientId)) {
       this.client.setActivity(null);
       this.statusMode = "off";
@@ -281,7 +271,7 @@ class Runtime {
   private previewBase(
     global: GlobalPresenceSnapshot,
     snapshot: WorkspaceSnapshot,
-  ): Omit<PresencePreview, "activity" | "suppressed" | "reason"> {
+  ): Omit<PresencePreviewPayload, "activity" | "suppressed" | "reason"> {
     return {
       enabled: this.config.enabled,
       configured: !isPlaceholderClientId(this.config.clientId),
@@ -302,7 +292,7 @@ class Runtime {
     );
   }
 
-  private emptyPreview(): PresencePreview {
+  private emptyPreview(): PresencePreviewPayload {
     return {
       enabled: this.config.enabled,
       configured: !isPlaceholderClientId(this.config.clientId),
@@ -317,7 +307,7 @@ class Runtime {
     };
   }
 
-  private currentPreview(): PresencePreview {
+  private currentPreview(): PresencePreviewPayload {
     return this.preview ?? this.emptyPreview();
   }
 
@@ -400,11 +390,13 @@ class Runtime {
       agent.state === "working"
         ? [
             {
-              agentKey: [
-                agent.hostId ?? "",
+              agentKey: agentIdentity(
+                agent.hostId,
                 agent.workspaceId,
-                agent.terminalId ?? agent.sessionId ?? agent.agent ?? "",
-              ].join("\0"),
+                agent.terminalId,
+                agent.sessionId,
+                agent.agent,
+              ),
               ...(agent.agent ? { agent: agent.agent } : {}),
               workspaceId: agent.workspaceId,
               startedAt: agent.stateStartedAt,

@@ -1,3 +1,4 @@
+export type IpcConnectionState = "disconnected" | "connecting" | "connected";
 export type AgentStatusLabel = "Running" | "Thinking" | "Waiting" | "Idle";
 export type RepoVisibility = "public" | "private" | "unknown";
 export type SuppressionReason = "disabled" | "ignored" | "idle-clear";
@@ -29,6 +30,7 @@ export interface WorkspaceSnapshot {
   leadWorkspaceBranch?: string;
   leadWorkspaceHost?: string;
   leadWorkspaceKind?: string;
+  leadWorkspaceProject?: string;
   leadWorkspaceProjectId?: string;
   leadWorkspaceStatus?: string;
   leadWorkspaceUnread?: string;

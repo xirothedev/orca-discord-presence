@@ -136,7 +136,7 @@ test("unknown coverage leaves counts blank instead of claiming zero", () => {
     workspaceTruncated: false,
     statusTruncated: false,
     failedWorkspaceIds: [],
-    notes: ["workspace-list-unsupported"],
+    coverageNotes: ["workspace-list-unsupported"],
   });
   expect(snapshot.coverage).toBe("unknown");
   expect(snapshot.countsDisplay.working).toBe("");

@@ -40,13 +40,10 @@ function bool(source: Record<string, unknown>, key: string): boolean {
   return source[key] === true;
 }
 
-function num(
-  source: Record<string, unknown>,
-  key: string,
-  fallback: number,
-): number {
-  const value = source[key];
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+function invalidInteger(raw: string, min: number, max: number): boolean {
+  if (!raw.trim()) return false;
+  const value = Number(raw);
+  return !Number.isInteger(value) || value < min || value > max;
 }
 
 function save(key: string, value: SettingValue): void {
@@ -85,6 +82,14 @@ export default function Panel() {
   const currentPreview = read(preview);
   const activity = currentPreview?.activity ?? null;
   const query = read(search).trim().toLowerCase();
+  const partySizeRaw = str(current, "partySize");
+  const partyMaxRaw = str(current, "partyMax");
+  const customDaysRaw = str(current, "customDays");
+  const endRaw = str(current, "endTimestampMinutes");
+  const partySizeInvalid = invalidInteger(partySizeRaw, 0, 1000);
+  const partyMaxInvalid = invalidInteger(partyMaxRaw, 0, 1000);
+  const customDaysInvalid = invalidInteger(customDaysRaw, 1, 365);
+  const endInvalid = invalidInteger(endRaw, 0, 1440);
   const variables = PRESENCE_VARIABLES.filter(
     (variable) =>
       !query ||
@@ -143,7 +148,10 @@ export default function Panel() {
           items={[
             { label: "Details", value: activity?.details ?? "—" },
             { label: "State", value: activity?.state ?? "—" },
-            { label: "Buttons", value: String(activity?.buttons?.length ?? 0) },
+            {
+              label: "Buttons",
+              value: activity ? String(activity.buttons?.length ?? 0) : "—",
+            },
             {
               label: "Status",
               value: currentPreview?.suppressed
@@ -215,21 +223,39 @@ export default function Panel() {
           />
           <Input
             label="Party size"
-            value={String(num(current, "partySize", 0))}
+            value={partySizeRaw}
+            invalid={partySizeInvalid}
             onChange={(value) => save("partySize", Number(value) || 0)}
           />
+          {partySizeInvalid ? (
+            <Text tone="danger" size="xs">
+              Use an integer from 0 to 1000.
+            </Text>
+          ) : null}
           <Input
             label="Party max"
-            value={String(num(current, "partyMax", 0))}
+            value={partyMaxRaw}
+            invalid={partyMaxInvalid}
             onChange={(value) => save("partyMax", Number(value) || 0)}
           />
+          {partyMaxInvalid ? (
+            <Text tone="danger" size="xs">
+              Use an integer from 0 to 1000.
+            </Text>
+          ) : null}
           <Input
             label="End timestamp offset (minutes, 0 = none)"
-            value={String(num(current, "endTimestampMinutes", 0))}
+            value={endRaw}
+            invalid={endInvalid}
             onChange={(value) =>
               save("endTimestampMinutes", Number(value) || 0)
             }
           />
+          {endInvalid ? (
+            <Text tone="danger" size="xs">
+              Use an integer from 0 to 1440.
+            </Text>
+          ) : null}
           <Select
             label="Activity type"
             value={str(current, "activityType")}
@@ -278,9 +304,15 @@ export default function Panel() {
           />
           <Input
             label="Custom days"
-            value={String(num(current, "customDays", 7))}
+            value={customDaysRaw}
+            invalid={customDaysInvalid}
             onChange={(value) => save("customDays", Number(value) || 7)}
           />
+          {customDaysInvalid ? (
+            <Text tone="danger" size="xs">
+              Use an integer from 1 to 365.
+            </Text>
+          ) : null}
           <KeyValue
             items={[
               {

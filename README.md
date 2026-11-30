@@ -18,7 +18,7 @@ Use these in details, state, image text, and buttons. `{empty}` is a blank Disco
 | `{coverage}`, `{coverage_note}` | `complete`, `partial`, or `unknown`, plus the gaps the host API reported. Exact counts use no prefix; partial counts use `~`; unknown counts are blank instead of zero. |
 | `{lead_agent}`, `{lead_agent_status}` | Lead agent: a representative chosen by status and recency. It is not the focused Agent. |
 | `{lead_agent_task}`, `{lead_agent_title}`, `{lead_agent_terminal}`, `{lead_agent_session_id}`, `{lead_agent_started_at}` | Other public fields of the Lead agent. Empty when Orca omits them. |
-| `{lead_workspace}`, `{lead_workspace_id}`, `{lead_workspace_path}`, `{lead_workspace_branch}`, `{lead_workspace_host}`, `{lead_workspace_kind}`, `{lead_workspace_project_id}`, `{lead_workspace_status}`, `{lead_workspace_unread}`, `{lead_workspace_terminals}`, `{lead_workspace_last_activity}` | Public workspace fields of the Lead agent, including its reported status. Paths and ids are opt-in. |
+| `{lead_workspace}`, `{lead_workspace_id}`, `{lead_workspace_path}`, `{lead_workspace_branch}`, `{lead_workspace_host}`, `{lead_workspace_kind}`, `{lead_workspace_project}`, `{lead_workspace_project_id}`, `{lead_workspace_status}`, `{lead_workspace_unread}`, `{lead_workspace_terminals}`, `{lead_workspace_last_activity}` | Public workspace fields of the Lead agent, including its reported status. Paths and ids are opt-in. |
 | `{period}`, `{period_label}` | Selected reporting period and its label. |
 | `{work_time}`, `{work_time_hours}` | Summed working-agent time (agent-hours) inside the period. Overlapping agents each count. |
 | `{sessions_completed}`, `{agents_used}`, `{workspaces_used}` | Counts inside the period, from local history and observed intervals. |
@@ -40,7 +40,7 @@ The shipped template is `Working agents: {working_count}` and `{lead_agent} · {
 
 Choose Session (default), Today, Last 7 days, Last 30 days, All available, or Custom days (1–365) in Settings or the panel. Live agent status stays a snapshot; only historical values honor the period. Work time is summed agent-hours from observed working intervals, so two working Agents for one hour count as two hours.
 
-`All available` covers only data this plugin actually has: the current Orca session, observed intervals, and the local Agent Session History slice. Orca does not yet expose global usage, exact focus, line changes, or pull requests through the public API. Those gaps are tracked in the [Wayfinder map](https://github.com/xirothedev/orca-discord-presence/issues/3) and its child issues.
+`All available` covers only data this plugin actually has: the current Orca session, observed intervals, and the local Agent Session History slice. The `history:read` capability is used only for the documented `agent.listSessions` host call; the plugin never reads provider files or usage files directly. Orca does not yet expose global usage, exact focus, line changes, or pull requests through the public API. Those gaps are tracked in the [Wayfinder map](https://github.com/xirothedev/orca-discord-presence/issues/3) and its child issues.
 
 ## Discord application
 

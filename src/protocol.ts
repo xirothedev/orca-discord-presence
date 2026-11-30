@@ -1,28 +1,7 @@
 // Panel ↔ worker contract. Both sides read this file for types.
-export {};
+import type { PresencePreviewPayload } from "./presence-preview.js";
 
-export interface PresencePreviewPayload {
-  enabled: boolean;
-  configured: boolean;
-  connection: "disconnected" | "connecting" | "connected";
-  coverage: string;
-  coverageNotes: readonly string[];
-  period: string;
-  variables: Record<string, string>;
-  activity: {
-    type?: number;
-    status_display_type?: number;
-    details?: string;
-    state?: string;
-    timestamps?: { start?: number; end?: number };
-    assets?: Record<string, string>;
-    party?: { id?: string; size?: [number, number] };
-    buttons?: { label: string; url: string }[];
-    instance: boolean;
-  } | null;
-  suppressed: boolean;
-  reason?: string;
-}
+export type { PresencePreviewPayload } from "./presence-preview.js";
 
 declare module "orca" {
   interface PluginRequests {
