@@ -8,7 +8,7 @@ The worker supports Orca `>=1.4.248`, plugin API major 1. Orca runs it in Node, 
 
 Required platform lanes cover Linux x64, Windows x64, and macOS ARM64. Linux also exercises the minimum supported Orca version. These lanes test local Unix sockets or Windows named pipes, configuration, reconnect behavior, worker activation, and cleanup without a running Discord desktop client. They do not certify every supported CPU or older OS release.
 
-Formatting, linting, type checking, the existing Bun tests, release/workflow guards, dependency auditing, and offline Orca validation run centrally. CodeQL scans on pull requests, main, and a weekly schedule. Required checks block merging; dependency updates remain reviewed pull requests.
+Formatting, linting, type checking, the existing Bun tests, release/workflow guards, dependency auditing, and offline Orca validation run centrally. CodeQL retains its SARIF output for diagnosis and fails on high or critical security findings, extraction errors, or unknown security results. CodeQL scans on pull requests, main, and a weekly schedule. Required checks block merging; dependency updates remain reviewed pull requests.
 
 Bun is pinned by `package.json#packageManager`, with its executable revision checked before project scripts run. The published canary is installed through npm because the declared stable Bun version did not exist and the inspected setup-bun resolver could not install this immutable npm canary. This is a narrow exception to the team's setup-bun example, not permission to use a moving canary. Node 24 runs plugin tests; Node 26 runs semantic-release.
 
