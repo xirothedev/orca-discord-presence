@@ -92,10 +92,19 @@
       {
         "key": "smallImage",
         "title": "Small image",
-        "description": "Discord asset key, or an http(s) image URL.",
+        "description": "Uploaded asset key. A URL is dropped. A harness key overrides this when that harness is in front.",
         "type": "string",
         "default": "",
         "maxLength": 512
+      },
+      {
+        "key": "harnessImages",
+        "title": "Harness images",
+        "description": "One harness id and asset key per line, as id=key. Used as the small image when that harness is in front.",
+        "type": "string",
+        "default": "",
+        "multiline": true,
+        "maxLength": 4000
       },
       {
         "key": "smallImageText",
@@ -147,6 +156,48 @@
         "type": "string",
         "default": "",
         "maxLength": 512
+      },
+      {
+        "key": "activityType",
+        "title": "Activity type",
+        "description": "The verb Discord shows before the application name.",
+        "type": "string",
+        "default": "playing",
+        "enum": ["playing", "listening", "watching", "competing"],
+        "enumLabels": ["Playing", "Listening", "Watching", "Competing"]
+      },
+      {
+        "key": "statusDisplayType",
+        "title": "Member list field",
+        "description": "Which field Discord shows after the verb in the member list. The profile card still shows both lines.",
+        "type": "string",
+        "default": "name",
+        "enum": ["name", "state", "details"],
+        "enumLabels": ["Name", "State", "Details"]
+      },
+      {
+        "key": "text1",
+        "title": "Text 1",
+        "description": "Value of {text_1}. Inserted as typed. Variables inside it are not expanded.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128
+      },
+      {
+        "key": "text2",
+        "title": "Text 2",
+        "description": "Value of {text_2}. Inserted as typed.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128
+      },
+      {
+        "key": "text3",
+        "title": "Text 3",
+        "description": "Value of {text_3}. Inserted as typed.",
+        "type": "string",
+        "default": "",
+        "maxLength": 128
       },
       {
         "key": "ignoredWorkspaces",

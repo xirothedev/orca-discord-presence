@@ -4,6 +4,8 @@
  * normal whitespace and rejects empty details/state, but still accepts this.
  */
 
+import { shortTokenTotal } from "./short-token-total.js";
+
 export const DISCORD_EMPTY = "\u200b\u200b";
 
 export interface TemplateContext {
@@ -25,6 +27,10 @@ export interface TemplateContext {
   working_count?: string;
   dashboard_count?: string;
   token_total?: string;
+  agent_count?: string;
+  text_1?: string;
+  text_2?: string;
+  text_3?: string;
 }
 
 const TOKEN = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
@@ -43,6 +49,9 @@ export function renderTemplate(
 ): string {
   return template.replace(TOKEN, (_match, rawKey: string) => {
     if (rawKey === "empty") return DISCORD_EMPTY;
+    if (rawKey === "token_total_short") {
+      return shortTokenTotal(context.token_total);
+    }
     if (isBlockedVariable(rawKey)) return "";
     const value = context[rawKey as keyof TemplateContext];
     return value ?? "";

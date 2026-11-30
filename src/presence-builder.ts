@@ -1,4 +1,6 @@
+import { activityTypeCode, statusDisplayCode } from "./activity-fields.js";
 import type { PluginConfig } from "./config.js";
+import { harnessImageKey } from "./harness-images.js";
 import {
   DISCORD_EMPTY,
   renderTemplate,
@@ -23,6 +25,8 @@ export interface WorkspaceSnapshot {
   workingCount?: string;
   dashboardCount?: string;
   tokenTotal?: string;
+  agentCount?: string;
+  harnessId?: string;
   fileName: string;
   fileExtension: string;
   lang: string;
@@ -35,6 +39,8 @@ export interface DiscordButton {
 }
 
 export interface DiscordActivity {
+  type?: number;
+  status_display_type?: number;
   details?: string;
   state?: string;
   timestamps?: { start: number };
@@ -225,6 +231,10 @@ export function buildTemplateContext(
     working_count: snapshot.workingCount?.trim() ?? "",
     dashboard_count: snapshot.dashboardCount?.trim() ?? "",
     token_total: snapshot.tokenTotal?.trim() ?? "",
+    agent_count: snapshot.agentCount?.trim() ?? "",
+    text_1: config.text1,
+    text_2: config.text2,
+    text_3: config.text3,
     agent_status: config.showAgentStatus
       ? snapshot.agentStatus || "Idle"
       : hidden,
@@ -330,8 +340,12 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
       context,
     ),
   );
+  const mappedImage = harnessImageKey(
+    snapshot.harnessId ?? "",
+    config.harnessImages,
+  );
   const smallImage = assetKeyOnly(
-    normalizeImage(renderTemplate(config.smallImage, context)),
+    normalizeImage(mappedImage || renderTemplate(config.smallImage, context)),
   );
   const largeText = sanitizeText(
     renderTemplate(config.largeImageText, context),
@@ -364,6 +378,8 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
   }
 
   const activity: DiscordActivity = {
+    type: activityTypeCode(config.activityType),
+    status_display_type: statusDisplayCode(config.statusDisplayType),
     ...(details ? { details } : {}),
     ...(state ? { state } : {}),
     timestamps: { start: input.sessionStartedAtMs },

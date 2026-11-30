@@ -233,6 +233,88 @@ test("custom templates show host counts and leave them blank when absent", () =>
   expect(sent.activity?.details).toBe("Working 3/19 35100000000");
 });
 
+test("activity type and the member list field are settings", () => {
+  const playing = buildPresence({
+    config: config(),
+    snapshot: snapshot(),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(playing.activity?.type).toBe(0);
+  expect(playing.activity?.status_display_type).toBe(0);
+  const watching = buildPresence({
+    config: config({
+      activityType: "watching",
+      statusDisplayType: "state",
+      stateTemplate: "{agent_count} agents",
+    }),
+    snapshot: snapshot({ agentCount: "20" }),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(watching.activity?.type).toBe(3);
+  expect(watching.activity?.status_display_type).toBe(1);
+  expect(watching.activity?.state).toBe("20 agents");
+});
+
+test("a harness asset key beats the static small image", () => {
+  const mapped = buildPresence({
+    config: config({
+      smallImage: "orca-small",
+      harnessImages: { codex: "codex-badge" },
+    }),
+    snapshot: snapshot({ harnessId: "codex" }),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(mapped.activity?.assets?.small_image).toBe("codex-badge");
+  const fallback = buildPresence({
+    config: config({
+      smallImage: "orca-small",
+      harnessImages: { codex: "codex-badge" },
+    }),
+    snapshot: snapshot({ harnessId: "" }),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(fallback.activity?.assets?.small_image).toBe("orca-small");
+});
+
+test("user text reaches the card without expanding", () => {
+  const built = buildPresence({
+    config: config({
+      detailsTemplate: "{text_1}",
+      stateTemplate: "{empty}",
+      text1: "{workspace}",
+    }),
+    snapshot: snapshot(),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(built.activity?.details).toBe("{workspace}");
+});
+
+test("an empty idle large image keeps the active picture", () => {
+  const built = buildPresence({
+    config: config({
+      largeImage: "orca",
+      idleLargeImage: "",
+      idleTimeoutSeconds: 30,
+    }),
+    snapshot: snapshot({ agentStatus: "Idle" }),
+    nowMs: now,
+    sessionStartedAtMs: now - 60_000,
+    lastActivityAtMs: now - 60_000,
+  });
+  expect(built.idle).toBe(true);
+  expect(built.activity?.assets?.large_image).toBe("orca");
+});
+
 test("the shipped details line stays the workspace line", () => {
   expect(defaultConfig.detailsTemplate).toBe("Working on {workspace}");
   const built = buildPresence({

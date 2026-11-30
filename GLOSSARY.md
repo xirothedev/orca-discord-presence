@@ -5,8 +5,8 @@ The language for what an Orca working session shows on a local Discord profile.
 ## Language
 
 **Presence**:
-What Discord shows about the current Orca session, including both lines of the activity card.
-_Avoid_: Status, state, activity, RPC payload
+The Rich Presence card Discord shows for this session: activity type, details, state, images, and buttons.
+_Avoid_: Status, activity, RPC payload
 
 **Session**:
 One continuous stretch of presence, with a single start time, until presence is cleared or that start time is reset.
@@ -40,13 +40,61 @@ _Avoid_: Main agent, viewed harness
 The coding agent in the terminal the person is looking at.
 _Avoid_: Primary agent, folder
 
+**Agent count**:
+The number of agents in the focused workspace, including agents that are done.
+_Avoid_: Working count, dashboard count, token total
+
 **Token total**:
-The combined token count across providers for all time.
-_Avoid_: Token, secret, cost
+The combined token count across providers for all time. Empty until Orca sends it.
+_Avoid_: Token, secret, cost, agent count, short token total
+
+**Short token total**:
+The token total written for a person to read at a glance. Empty when the token total is empty.
+_Avoid_: Token total, cost
+
+**Status display type**:
+Which of the application name, State, or Details Discord shows after the activity type verb in the member list.
+_Avoid_: Presence, activity type, agent status
 
 **Secret**:
 A credential, session id, prompt, message text, or path. Never part of Presence.
 _Avoid_: Token total
+
+**Details**:
+The first line of a Presence. What the person is currently doing.
+_Avoid_: Big text, title, description
+
+**State**:
+The second line of a Presence.
+_Avoid_: Agent status, party, subtitle
+
+**Large image**:
+The main picture on a Presence.
+_Avoid_: Big image, cover, avatar
+
+**Large text**:
+The hover text on the large image.
+_Avoid_: Big text, tooltip, details
+
+**Small image**:
+The badge on the large image. The viewed harness asset when the user has set one, otherwise the static asset they set. Empty only when neither is set.
+_Avoid_: Logo, downloaded icon, primary agent
+
+**Small text**:
+The hover text on the small image.
+_Avoid_: Caption, state
+
+**Button**:
+A link on a Presence. A Presence has at most two: the repository link, when it is allowed, and one custom button.
+_Avoid_: Third button, profile link
+
+**Activity type**:
+The verb Discord shows before the application name: Playing, Listening to, Watching, or Competing in.
+_Avoid_: Status, presence, streaming
+
+**User text**:
+A word the user typed. Not a fact from Orca, and not a template.
+_Avoid_: Secret, token, presence variable
 
 **Agent status**:
 The label for the primary agent: Running, Thinking, Waiting, or Idle.
@@ -68,9 +116,13 @@ _Avoid_: Blocked, permission
 The agent status when the primary agent is not Running, Thinking, or Waiting.
 _Avoid_: Done, inactive
 
+**Active presence**:
+Presence while idle presence is not showing.
+_Avoid_: Working, Running
+
 **Idle presence**:
-Presence after the idle timeout, and only while agent status is Idle.
-_Avoid_: AFK, away, quiet
+Presence after the idle timeout, and only while agent status is Idle. It replaces Details and State. It replaces the large image only when an idle image is set.
+_Avoid_: AFK, away, quiet, active presence
 
 **Suppressed workspace**:
 A workspace that matches an ignore pattern, so it has no presence.

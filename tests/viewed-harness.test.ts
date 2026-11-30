@@ -7,7 +7,7 @@ test("no focused terminal leaves the viewed harness and its icon empty", () => {
     viewedHarness({
       panes: [{ id: "t1", agent: "antigravity", imageKey: "antigravity" }],
     }),
-  ).toEqual({ name: "", imageKey: "" });
+  ).toEqual({ name: "", agentId: "", imageKey: "" });
 });
 
 test("a focused harness uses the host agent id and an uploaded asset key", () => {
@@ -19,7 +19,11 @@ test("a focused harness uses the host agent id and an uploaded asset key", () =>
         { id: "t2", agent: "codex", imageKey: "codex" },
       ],
     }),
-  ).toEqual({ name: "Antigravity", imageKey: "antigravity" });
+  ).toEqual({
+    name: "Antigravity",
+    agentId: "antigravity",
+    imageKey: "antigravity",
+  });
 });
 
 test("a title is not a harness, and a logo URL is not an asset key", () => {
@@ -30,7 +34,7 @@ test("a title is not a harness, and a logo URL is not an asset key", () => {
         { id: "shell", title: "zsh", imageKey: "https://cdn.example/zsh.png" },
       ],
     }),
-  ).toEqual({ name: "", imageKey: "" });
+  ).toEqual({ name: "", agentId: "", imageKey: "" });
   expect(
     viewedHarness({
       focusedId: "t1",
@@ -42,5 +46,5 @@ test("a title is not a harness, and a logo URL is not an asset key", () => {
         },
       ],
     }),
-  ).toEqual({ name: "Claude Code", imageKey: "" });
+  ).toEqual({ name: "Claude Code", agentId: "claude", imageKey: "" });
 });

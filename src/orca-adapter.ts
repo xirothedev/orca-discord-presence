@@ -166,7 +166,11 @@ export async function readOrcaSnapshot(
     {},
   );
   if (!context) {
-    return blankSnapshot();
+    return {
+      ...blankSnapshot(),
+      agentCount: String(agents.length),
+      harnessId: "",
+    };
   }
   const listed = await readWorkspaceRow(host, context);
   const path = listed?.path ?? "";
@@ -176,13 +180,14 @@ export async function readOrcaSnapshot(
     : { url: "", owner: "", repo: "", branch: "" };
   const primary = pickPrimaryAgent(agents);
   // Host API 1.10 does not say which terminal is in front.
-  const agentName = viewedHarness({
+  const harness = viewedHarness({
     panes: agents.flatMap((agent) =>
       agent.terminalId
         ? [{ id: agent.terminalId, agent: agent.agent ?? null }]
         : [],
     ),
-  }).name;
+  });
+  const agentName = harness.name;
   const worktreeName =
     listed?.kind === "worktree" ? listed.name : baseName(path);
   return {
@@ -196,6 +201,8 @@ export async function readOrcaSnapshot(
     repoVisibility: "unknown",
     agentName,
     agentStatus: mapAgentStatus(primary?.state),
+    agentCount: String(agents.length),
+    harnessId: harness.agentId,
     fileName: "",
     fileExtension: "",
     lang: "",

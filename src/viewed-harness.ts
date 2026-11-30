@@ -35,15 +35,16 @@ const ASSET_KEY = /^[a-zA-Z0-9_-]{1,64}$/;
 export function viewedHarness(input: {
   focusedId?: string | null;
   panes: readonly HarnessPane[];
-}): { name: string; imageKey: string } {
+}): { name: string; agentId: string; imageKey: string } {
   const focusedId = input.focusedId?.trim() ?? "";
-  if (!focusedId) return { name: "", imageKey: "" };
+  if (!focusedId) return { name: "", agentId: "", imageKey: "" };
   const pane = input.panes.find((item) => item.id === focusedId);
   const agent = pane?.agent?.trim() ?? "";
-  if (!agent) return { name: "", imageKey: "" };
+  if (!agent) return { name: "", agentId: "", imageKey: "" };
   const imageKey = pane?.imageKey?.trim() ?? "";
   return {
     name: harnessName(agent),
+    agentId: agent,
     imageKey: ASSET_KEY.test(imageKey) ? imageKey : "",
   };
 }

@@ -1,3 +1,7 @@
+import type { ActivityTypeName, StatusDisplayName } from "./activity-fields.js";
+import { parseActivityType, parseStatusDisplay } from "./activity-fields.js";
+import { parseHarnessImages } from "./harness-images.js";
+
 /**
  * Plugin settings. Orca's manifest schema only allows string, number, integer,
  * and boolean, so list settings are newline-separated strings and parsed here
@@ -35,6 +39,12 @@ export interface PluginConfig {
   idleStateTemplate: string;
   idleLargeImage: string;
   resetTimestampOnWorkspaceChange: boolean;
+  activityType: ActivityTypeName;
+  statusDisplayType: StatusDisplayName;
+  text1: string;
+  text2: string;
+  text3: string;
+  harnessImages: Record<string, string>;
 }
 
 export const defaultConfig: PluginConfig = {
@@ -62,6 +72,12 @@ export const defaultConfig: PluginConfig = {
   idleStateTemplate: "{app_name}",
   idleLargeImage: "",
   resetTimestampOnWorkspaceChange: false,
+  activityType: "playing",
+  statusDisplayType: "name",
+  text1: "",
+  text2: "",
+  text3: "",
+  harnessImages: {},
 };
 
 export function parseList(value: unknown): string[] {
@@ -218,6 +234,12 @@ export function parseConfig(
       source.resetTimestampOnWorkspaceChange,
       defaultConfig.resetTimestampOnWorkspaceChange,
     ),
+    activityType: parseActivityType(source.activityType),
+    statusDisplayType: parseStatusDisplay(source.statusDisplayType),
+    text1: stringSetting(source.text1, defaultConfig.text1, 128),
+    text2: stringSetting(source.text2, defaultConfig.text2, 128),
+    text3: stringSetting(source.text3, defaultConfig.text3, 128),
+    harnessImages: parseHarnessImages(source.harnessImages),
   };
 }
 

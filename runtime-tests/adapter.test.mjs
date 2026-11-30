@@ -52,6 +52,8 @@ test("workspace and agent calls conform to the real host schemas without probing
   assert.equal(snapshot.gitBranch, "main");
   assert.equal(snapshot.agentName, "");
   assert.equal(snapshot.agentStatus, "Running");
+  assert.equal(snapshot.agentCount, "1");
+  assert.equal(snapshot.harnessId, "");
   assert.equal(snapshot.gitUrl, "");
   assert.equal(snapshot.repoVisibility, "unknown");
   assert.deepEqual(host.refusals, []);

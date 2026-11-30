@@ -27,7 +27,10 @@ Use these in details, state, image text, and the custom button. `{empty}` is a b
 | `{empty}`                      | Blank that still counts as text.                                  |
 | `{working_count}`              | Yellow Working count from the Agent Dashboard. Empty until Orca exposes it. |
 | `{dashboard_count}`            | Working plus Done. Empty until Orca exposes it.                   |
-| `{token_total}`                | Combined all-time token total. Empty until Orca exposes it. Opt in. |
+| `{token_total}`                | Combined all-time token total, raw digits. Empty until Orca exposes it. |
+| `{token_total_short}`          | That same count as `12.4k`, `220m`, `1.3b`, or `35.1b`. Empty when the total is empty. |
+| `{agent_count}`                | Agents in the focused workspace, including done. |
+| `{text_1}` `{text_2}` `{text_3}` | Words you type. Not expanded. |
 
 Turning off **Show workspace name**, **Show git branch**, or **Show agent status** renders those variables as `Hidden`.
 
