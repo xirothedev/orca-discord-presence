@@ -84,6 +84,13 @@ jobs:
         with:
           category: /language:javascript-typescript
           output: sarif-results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: codeql-sarif
+          path: sarif-results
+          if-no-files-found: error
+          retention-days: 7
       - name: Block high and critical security findings
         run: node scripts/check-codeql.mjs sarif-results
   gate:

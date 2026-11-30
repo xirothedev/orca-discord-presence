@@ -202,6 +202,9 @@ test("the CodeQL gate recognizes rule severity and refuses missing scanner outpu
   assert.throws(() => highFindings(diagnosticProblem), /diagnostics/);
   const unknownRule = structuredClone(output);
   unknownRule.runs[0].results[0].ruleId = "js/unknown";
-  assert.throws(() => highFindings(unknownRule), /no known security rule/);
+  assert.throws(
+    () => highFindings(unknownRule),
+    /no known security rule: js\/unknown/,
+  );
   assert.throws(() => highFindings({}));
 });

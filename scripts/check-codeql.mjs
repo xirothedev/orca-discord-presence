@@ -24,7 +24,10 @@ export function highFindings(sarif) {
         );
         return false;
       }
-      if (!rule) throw new Error("CodeQL result has no known security rule");
+      if (!rule)
+        throw new Error(
+          `CodeQL result has no known security rule: ${result.ruleId || result.ruleIndex}`,
+        );
       assert.ok(
         Number.isFinite(severity),
         `CodeQL security result lacks severity: ${result.ruleId}`,
