@@ -9,7 +9,7 @@ import {
   repositoryUrl,
   version,
 } from "../release-plan.mjs";
-import { highFindings } from "../check-codeql.mjs";
+import { highFindings, ruleSeverity } from "../check-codeql.mjs";
 import { releaseOptions } from "../release-options.mjs";
 
 const base = "a".repeat(40);
@@ -171,7 +171,7 @@ test("release plugins cannot publish npm packages or bypass the pre-tag guard", 
   );
 });
 
-test("the CodeQL gate recognizes rule severity and refuses missing scanner output", () => {
+test("the CodeQL gate resolves PR-filtered rule severities and fails closed", async () => {
   const output = {
     runs: [
       {
@@ -187,7 +187,7 @@ test("the CodeQL gate recognizes rule severity and refuses missing scanner outpu
       },
     ],
   };
-  assert.deepEqual(highFindings(output), [{ ruleId: "js/unsafe" }]);
+  assert.deepEqual(await highFindings(output), [{ ruleId: "js/unsafe" }]);
   const diagnostic = {
     runs: [
       {
@@ -196,15 +196,25 @@ test("the CodeQL gate recognizes rule severity and refuses missing scanner outpu
       },
     ],
   };
-  assert.deepEqual(highFindings(diagnostic), []);
+  assert.deepEqual(await highFindings(diagnostic), []);
   const diagnosticProblem = structuredClone(diagnostic);
   diagnosticProblem.runs[0].results[0].properties = { "github/alertNumber": 1 };
-  assert.throws(() => highFindings(diagnosticProblem), /diagnostics/);
-  const unknownRule = structuredClone(output);
-  unknownRule.runs[0].results[0].ruleId = "js/unknown";
-  assert.throws(
-    () => highFindings(unknownRule),
-    /no known security rule: js\/unknown/,
+  await assert.rejects(() => highFindings(diagnosticProblem), /diagnostics/);
+  const prFiltered = {
+    runs: [
+      {
+        tool: { driver: { rules: [] } },
+        results: [
+          { ruleId: "js/http-to-file-access" },
+          { ruleId: "js/file-access-to-http" },
+        ],
+      },
+    ],
+  };
+  assert.deepEqual(await highFindings(prFiltered), []);
+  await assert.rejects(
+    () => ruleSeverity("js/not-a-real-rule"),
+    /Cannot verify CodeQL rule severity/,
   );
-  assert.throws(() => highFindings({}));
+  await assert.rejects(() => highFindings({}));
 });
