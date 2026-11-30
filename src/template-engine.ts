@@ -22,9 +22,20 @@ export interface TemplateContext {
   Lang?: string;
   LANG?: string;
   empty?: string;
+  working_count?: string;
+  dashboard_count?: string;
+  token_total?: string;
 }
 
 const TOKEN = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
+
+/** Names that must never reach a Discord profile, even if a template asks. */
+const BLOCKED =
+  /^(secret|password|credential|api_key|api_token|access_token|token|session_id|sessionid|path|workspace_path|cwd|file_path|directory|cost|estimated_cost|est_cost|prompt|message|message_text)$/i;
+
+function isBlockedVariable(key: string): boolean {
+  return BLOCKED.test(key);
+}
 
 export function renderTemplate(
   template: string,
@@ -32,6 +43,7 @@ export function renderTemplate(
 ): string {
   return template.replace(TOKEN, (_match, rawKey: string) => {
     if (rawKey === "empty") return DISCORD_EMPTY;
+    if (isBlockedVariable(rawKey)) return "";
     const value = context[rawKey as keyof TemplateContext];
     return value ?? "";
   });

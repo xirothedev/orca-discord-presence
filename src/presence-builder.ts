@@ -20,6 +20,9 @@ export interface WorkspaceSnapshot {
   repoVisibility: RepoVisibility;
   agentName: string;
   agentStatus: AgentStatusLabel;
+  workingCount?: string;
+  dashboardCount?: string;
+  tokenTotal?: string;
   fileName: string;
   fileExtension: string;
   lang: string;
@@ -144,6 +147,12 @@ export function normalizeImage(value: string): string | undefined {
   return undefined;
 }
 
+/** Small image is an uploaded asset key. A URL is a scraped logo, so drop it. */
+function assetKeyOnly(value: string | undefined): string | undefined {
+  if (!value || isValidHttpUrl(value)) return undefined;
+  return value;
+}
+
 export function isIdle(input: {
   nowMs: number;
   lastActivityAtMs: number;
@@ -212,7 +221,10 @@ export function buildTemplateContext(
   const lang = snapshot.lang.trim();
   return {
     app_name: fallback(config.appName, "Orca"),
-    agent_name: fallback(snapshot.agentName, "Orca"),
+    agent_name: snapshot.agentName.trim(),
+    working_count: snapshot.workingCount?.trim() ?? "",
+    dashboard_count: snapshot.dashboardCount?.trim() ?? "",
+    token_total: snapshot.tokenTotal?.trim() ?? "",
     agent_status: config.showAgentStatus
       ? snapshot.agentStatus || "Idle"
       : hidden,
@@ -318,7 +330,9 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
       context,
     ),
   );
-  const smallImage = normalizeImage(renderTemplate(config.smallImage, context));
+  const smallImage = assetKeyOnly(
+    normalizeImage(renderTemplate(config.smallImage, context)),
+  );
   const largeText = sanitizeText(
     renderTemplate(config.largeImageText, context),
     IMAGE_TEXT_MAX,

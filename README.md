@@ -13,7 +13,7 @@ Use these in details, state, image text, and the custom button. `{empty}` is a b
 | Variable                       | Meaning                                                           |
 | ------------------------------ | ----------------------------------------------------------------- |
 | `{app_name}`                   | Name shown for this plugin. Default `Orca`.                       |
-| `{agent_name}`                 | Primary agent, plus a count when more than one is active.         |
+| `{agent_name}`                 | Viewed harness in the focused terminal. Empty until Orca says which terminal is in front. |
 | `{agent_status}`               | `Running`, `Thinking`, `Waiting`, or `Idle`.                      |
 | `{workspace}`                  | Focused workspace name. `No workspace` or `unknown` when missing. |
 | `{worktree}`                   | Worktree name, or the folder name for a folder workspace.         |
@@ -25,6 +25,9 @@ Use these in details, state, image text, and the custom button. `{empty}` is a b
 | `{file_extension}`             | Extension of that file. Empty today.                              |
 | `{lang}` / `{Lang}` / `{LANG}` | Language of that file, in three casings. Empty today.             |
 | `{empty}`                      | Blank that still counts as text.                                  |
+| `{working_count}`              | Yellow Working count from the Agent Dashboard. Empty until Orca exposes it. |
+| `{dashboard_count}`            | Working plus Done. Empty until Orca exposes it.                   |
+| `{token_total}`                | Combined all-time token total. Empty until Orca exposes it. Opt in. |
 
 Turning off **Show workspace name**, **Show git branch**, or **Show agent status** renders those variables as `Hidden`.
 
@@ -32,7 +35,7 @@ Turning off **Show workspace name**, **Show git branch**, or **Show agent status
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and create an application.
 2. Copy the Application ID. That is the Discord Client ID setting. The default `123456789012345678` is a placeholder and will not connect.
-3. If you use asset keys rather than image URLs, upload those images on the application's Rich Presence art assets. Keys are names like `orca`. HTTP and HTTPS image URLs are passed through as-is.
+3. If you use asset keys rather than image URLs, upload those images on the application's Rich Presence art assets. Keys are names like `orca`. The large image may be an HTTP or HTTPS URL. The small image must be an uploaded asset key. A URL there is dropped.
 4. Discord desktop must be running on this machine. The browser app has no IPC socket. Flatpak (`app/com.discordapp.Discord`) and Snap (`snap.discord`) sockets are scanned, as are `discord-ipc-0` through `discord-ipc-9`.
 
 Presence updates at most once every 15 seconds, and only when the text actually changed.

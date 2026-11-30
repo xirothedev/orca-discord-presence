@@ -32,3 +32,33 @@ test("lang, Lang, and LANG are distinct variables", () => {
 test("missing and unknown variables fall back to an empty string", () => {
   expect(renderTemplate("{file_name}-{not_a_variable}", {})).toBe("-");
 });
+
+test("dashboard counts and token total render only when the host sent them", () => {
+  expect(
+    renderTemplate("{working_count}/{dashboard_count} {token_total}", {}),
+  ).toBe("/ ");
+  expect(
+    renderTemplate("{working_count}/{dashboard_count} {token_total}", {
+      working_count: "3",
+      dashboard_count: "19",
+      token_total: "35100000000",
+    }),
+  ).toBe("3/19 35100000000");
+});
+
+test("a named secret, path, session id, or cost never becomes text", () => {
+  const context = {
+    secret: "sk-live",
+    session_id: "sess_1",
+    path: "/Users/xirothedev/workspace",
+    cost: "$1375.36",
+    token: "bot-token",
+    token_total: "12",
+  };
+  expect(
+    renderTemplate(
+      "{secret}{session_id}{path}{cost}{token}|{token_total}",
+      context,
+    ),
+  ).toBe("|12");
+});

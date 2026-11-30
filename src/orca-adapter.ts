@@ -5,6 +5,7 @@ import type {
   RepoVisibility,
   WorkspaceSnapshot,
 } from "./presence-builder.js";
+import { viewedHarness } from "./viewed-harness.js";
 
 /**
  * Reads Orca through the documented host API only.
@@ -69,19 +70,6 @@ export interface AgentObservation {
   stateStartedAt: number;
 }
 
-const AGENT_NAMES: Record<string, string> = {
-  claude: "Claude Code",
-  "claude-code": "Claude Code",
-  codex: "Codex",
-  "openai-codex": "Codex",
-  cursor: "Cursor",
-  gemini: "Gemini",
-  aider: "Aider",
-  opencode: "OpenCode",
-  amp: "Amp",
-  pi: "Pi",
-};
-
 export function mapAgentStatus(state: string | undefined): AgentStatusLabel {
   switch (state) {
     case "working":
@@ -96,20 +84,6 @@ export function mapAgentStatus(state: string | undefined): AgentStatusLabel {
     default:
       return "Idle";
   }
-}
-
-export function formatAgentName(
-  agent: string | null | undefined,
-  title: string | null | undefined,
-): string {
-  const key = agent?.trim().toLowerCase() ?? "";
-  if (key && AGENT_NAMES[key]) return AGENT_NAMES[key];
-  if (key)
-    return key
-      .replace(/[-_]+/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase());
-  const trimmedTitle = title?.trim();
-  return trimmedTitle || "Agent";
 }
 
 const STATE_RANK: Record<OrcaAgentRow["state"], number> = {
@@ -201,14 +175,14 @@ export async function readOrcaSnapshot(
     ? await readLocalGit(path)
     : { url: "", owner: "", repo: "", branch: "" };
   const primary = pickPrimaryAgent(agents);
-  const extraActive = agents.filter((agent) => agent.state !== "done").length;
-  const agentName = primary
-    ? formatAgentName(primary.agent, primary.title)
-    : "";
-  const named =
-    agentName && extraActive > 1
-      ? `${agentName} +${extraActive - 1}`
-      : agentName;
+  // Host API 1.10 does not say which terminal is in front.
+  const agentName = viewedHarness({
+    panes: agents.flatMap((agent) =>
+      agent.terminalId
+        ? [{ id: agent.terminalId, agent: agent.agent ?? null }]
+        : [],
+    ),
+  }).name;
   const worktreeName =
     listed?.kind === "worktree" ? listed.name : baseName(path);
   return {
@@ -220,7 +194,7 @@ export async function readOrcaSnapshot(
     gitOwner: git.owner,
     gitUrl: git.url,
     repoVisibility: "unknown",
-    agentName: named,
+    agentName,
     agentStatus: mapAgentStatus(primary?.state),
     fileName: "",
     fileExtension: "",

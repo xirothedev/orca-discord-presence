@@ -209,6 +209,58 @@ test("buttons stop at two", () => {
   expect(built.activity?.buttons?.length).toBe(2);
 });
 
+test("custom templates show host counts and leave them blank when absent", () => {
+  const template = "Working {working_count}/{dashboard_count} {token_total}";
+  const missing = buildPresence({
+    config: config({ detailsTemplate: template, stateTemplate: "{empty}" }),
+    snapshot: snapshot(),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(missing.activity?.details).toBe("Working /");
+  const sent = buildPresence({
+    config: config({ detailsTemplate: template, stateTemplate: "{empty}" }),
+    snapshot: snapshot({
+      workingCount: "3",
+      dashboardCount: "19",
+      tokenTotal: "35100000000",
+    }),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(sent.activity?.details).toBe("Working 3/19 35100000000");
+});
+
+test("the shipped details line stays the workspace line", () => {
+  expect(defaultConfig.detailsTemplate).toBe("Working on {workspace}");
+  const built = buildPresence({
+    config: config(),
+    snapshot: snapshot({ workingCount: "3", dashboardCount: "19" }),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(built.activity?.details).toBe("Working on billing");
+});
+
+test("an empty viewed harness stays blank and does not invent a logo", () => {
+  const built = buildPresence({
+    config: config({
+      stateTemplate: "[{agent_name}]",
+      smallImage: "https://cdn.example/antigravity.png",
+      detailsTemplate: "{empty}",
+    }),
+    snapshot: snapshot({ agentName: "" }),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(built.activity?.state).toBe("[]");
+  expect(built.activity?.assets?.small_image).toBeUndefined();
+});
+
 test("session start resets only when asked and the workspace changed", () => {
   expect(
     resolveSessionStart({

@@ -12,6 +12,10 @@ _Avoid_: Status, state, activity, RPC payload
 One continuous stretch of presence, with a single start time, until presence is cleared or that start time is reset.
 _Avoid_: Connection, process, uptime
 
+**IPC connection**:
+The pipe from this plugin to Local Discord.
+_Avoid_: Session, connection
+
 **Focused workspace**:
 The Orca workspace currently in front.
 _Avoid_: Project, repo, folder
@@ -29,8 +33,20 @@ A coding agent Orca is running in a workspace terminal.
 _Avoid_: Bot, model, assistant, terminal
 
 **Primary agent**:
-The agent whose name and status presence shows when several agents are in the focused workspace.
-_Avoid_: Main agent
+The highest-ranked agent in the focused workspace. Its status is the agent status. The default card does not show its name.
+_Avoid_: Main agent, viewed harness
+
+**Viewed harness**:
+The coding agent in the terminal the person is looking at.
+_Avoid_: Primary agent, folder
+
+**Token total**:
+The combined token count across providers for all time.
+_Avoid_: Token, secret, cost
+
+**Secret**:
+A credential, session id, prompt, message text, or path. Never part of Presence.
+_Avoid_: Token total
 
 **Agent status**:
 The label for the primary agent: Running, Thinking, Waiting, or Idle.
