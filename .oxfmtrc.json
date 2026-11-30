@@ -1,0 +1,12 @@
+{
+  "printWidth": 80,
+  "singleQuote": false,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "*.md",
+    "**/*.md",
+    "coverage/**",
+    ".release/**",
+    "node_modules/**"
+  ]
+}

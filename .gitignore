@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.orca/
+*.log
+*.tsbuildinfo
+coverage/
+sarif-results/

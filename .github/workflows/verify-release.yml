@@ -1,0 +1,19 @@
+name: Verify release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version to verify again (X.Y.Z)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: manual-catalog-${{ inputs.version }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/_verify.yml
+    with:
+      version: ${{ inputs.version }}

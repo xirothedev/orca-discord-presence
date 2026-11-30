@@ -1,0 +1,31 @@
+{
+  "bunRevision": "1.4.6-canary.1+618c2546e",
+  "bunLinuxSha256": "b813d051a32ddfc78b2828ea56383e00b5302beb068167ef8c6c56fb7980de77",
+  "server": {
+    "version": "1.4.282",
+    "url": "https://github.com/stablyai/orca/releases/download/v1.4.282/orca-server-linux-x64.tar.gz",
+    "sha256": "0ae09e757e5d3c86c4e7b960364521a6688db84d73bdebcec195dc658af81230"
+  },
+  "orca": {
+    "minimum": {
+      "version": "1.4.248",
+      "commit": "965978bc78bf03a6a43187c1ed28fcffe0e01bb5",
+      "files": {
+        "orca-runtime.mjs": "e78a929ea0901b32bdc78123ee1e7c25f623eca12705aa8f321e4b79e2a88ffb",
+        "orca-test-hooks.mjs": "d494d6c2306443a45de7d4347d1a45bc73bd78a0c418b9f1e08d0c3d0da210d7",
+        "orca-test-register.mjs": "ca9c3576bac00e9d0050c988eb9a62a8f47248e15b4128b1a7c166fc3bacf959",
+        "orca-testing.mjs": "2714d3a7b6eca6ef8c459ad6cac1f3adf7283deaa1c5ec115afcf641baf92a64"
+      }
+    },
+    "current": {
+      "version": "1.4.282",
+      "commit": "9cc3ce4f5b974578bc39a907e20bb0e3631e7b3a",
+      "files": {
+        "orca-runtime.mjs": "9b9f42dc60370c9aa09c6f2b8b93de5d9f40c853f8d4aa0d1747aa8e6a67ccac",
+        "orca-test-hooks.mjs": "f002f53c4af492d1eab85aa0fd824e16287319ae0687b06137b503638fbdf453",
+        "orca-test-register.mjs": "67353a34b96f9fd840c90d40763951c3df6eac7a5418a00f42ecf74ebcab2246",
+        "orca-testing.mjs": "888982b1154e0d4c1dd6d1cca1bdb3adf707db3ac1adb33669985ab4f2b9bde9"
+      }
+    }
+  }
+}
