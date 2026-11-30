@@ -8,6 +8,7 @@ import type { DiscordActivity } from "./presence-builder.js";
 import { activityFingerprint } from "./presence-builder.js";
 
 export const DISCORD_MIN_UPDATE_MS = 15_000;
+export type IpcConnectionState = "disconnected" | "connecting" | "connected";
 export const IPC_OP = {
   HANDSHAKE: 0,
   FRAME: 1,
@@ -59,6 +60,10 @@ export class DiscordIpcClient {
   private lastSent = "";
   private lastSentAt = 0;
   private lastLoggedError = "";
+  private state: IpcConnectionState = "disconnected";
+  private readonly stateListeners = new Set<
+    (state: IpcConnectionState) => void
+  >();
 
   constructor(options: DiscordIpcOptions) {
     this.clientId = options.clientId;
@@ -66,6 +71,21 @@ export class DiscordIpcClient {
     this.minIntervalMs = options.minIntervalMs ?? DISCORD_MIN_UPDATE_MS;
     this.now = options.now ?? Date.now;
     this.candidates = options.candidates;
+  }
+
+  getConnectionState(): IpcConnectionState {
+    return this.state;
+  }
+
+  onStateChange(listener: (state: IpcConnectionState) => void): () => void {
+    this.stateListeners.add(listener);
+    return () => this.stateListeners.delete(listener);
+  }
+
+  private setState(state: IpcConnectionState): void {
+    if (this.state === state) return;
+    this.state = state;
+    for (const listener of this.stateListeners) listener(state);
   }
 
   setClientId(clientId: string): void {
@@ -112,14 +132,17 @@ export class DiscordIpcClient {
     this.socket?.destroy();
     this.socket = undefined;
     this.ready = false;
+    this.setState("disconnected");
   }
 
   private scheduleReconnect(delayMs: number): void {
-    if (this.disposed || this.reconnectTimer) return;
+    if (this.disposed || this.reconnectTimer || this.ready) return;
+    if (this.state !== "connecting") this.setState("connecting");
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = undefined;
       void this.connect().catch((error: unknown) => {
         this.logError(error instanceof Error ? error.message : String(error));
+        this.setState("disconnected");
         this.scheduleReconnect(this.backoff());
       });
     }, delayMs);
@@ -142,6 +165,7 @@ export class DiscordIpcClient {
         return;
       }
       if (!found) {
+        this.setState("disconnected");
         this.logError(
           "Discord IPC socket not found. Is the Discord desktop app running?",
         );
@@ -152,6 +176,7 @@ export class DiscordIpcClient {
       this.lastSent = "";
       this.pending = this.activity;
       this.ready = true;
+      this.setState("connected");
       this.attempt = 0;
       this.lastLoggedError = "";
       this.log("Connected to Discord IPC.");
@@ -239,6 +264,7 @@ export class DiscordIpcClient {
       if (this.socket !== socket) return;
       this.socket = undefined;
       this.ready = false;
+      this.setState("disconnected");
       if (!this.disposed) {
         this.logError("Discord IPC closed. Reconnecting.");
         this.scheduleReconnect(this.backoff());
@@ -317,6 +343,7 @@ export class DiscordIpcClient {
 
   private dropSocket(): void {
     this.ready = false;
+    this.setState("disconnected");
     this.socket?.destroy();
     this.socket = undefined;
     this.lastSent = "";

@@ -11,8 +11,16 @@ import { parseHarnessImages } from "./harness-images.js";
 export const PLACEHOLDER_CLIENT_ID = "123456789012345678";
 export const MIN_IDLE_TIMEOUT_SECONDS = 30;
 export const MAX_IDLE_TIMEOUT_SECONDS = 86_400;
+export const MAX_CUSTOM_DAYS = 365;
 
 export type IdleAction = "show_idle" | "clear";
+export type ReportingPeriod =
+  | "session"
+  | "today"
+  | "week"
+  | "month"
+  | "all"
+  | "custom";
 
 export interface PluginConfig {
   enabled: boolean;
@@ -30,6 +38,12 @@ export interface PluginConfig {
   showRepoButton: boolean;
   buttonLabel: string;
   buttonUrl: string;
+  button2Label: string;
+  button2Url: string;
+  partyId: string;
+  partySize: number;
+  partyMax: number;
+  endTimestampMinutes: number;
   ignoredWorkspaces: string[];
   suppressPrivateRepos: boolean;
   publicRepoAllowlist: string[];
@@ -45,14 +59,16 @@ export interface PluginConfig {
   text2: string;
   text3: string;
   harnessImages: Record<string, string>;
+  reportingPeriod: ReportingPeriod;
+  customDays: number;
 }
 
 export const defaultConfig: PluginConfig = {
   enabled: true,
   clientId: PLACEHOLDER_CLIENT_ID,
   appName: "Orca",
-  detailsTemplate: "Working on {workspace}",
-  stateTemplate: "Branch: {git_branch} • {agent_status}",
+  detailsTemplate: "Working agents: {working_count}",
+  stateTemplate: "{lead_agent} · {lead_agent_status}",
   largeImage: "",
   largeImageText: "{app_name}",
   smallImage: "",
@@ -63,6 +79,12 @@ export const defaultConfig: PluginConfig = {
   showRepoButton: true,
   buttonLabel: "",
   buttonUrl: "",
+  button2Label: "",
+  button2Url: "",
+  partyId: "",
+  partySize: 0,
+  partyMax: 0,
+  endTimestampMinutes: 0,
   ignoredWorkspaces: [],
   suppressPrivateRepos: true,
   publicRepoAllowlist: [],
@@ -78,7 +100,18 @@ export const defaultConfig: PluginConfig = {
   text2: "",
   text3: "",
   harnessImages: {},
+  reportingPeriod: "session",
+  customDays: 7,
 };
+
+const REPORTING_PERIODS: readonly ReportingPeriod[] = [
+  "session",
+  "today",
+  "week",
+  "month",
+  "all",
+  "custom",
+];
 
 export function parseList(value: unknown): string[] {
   if (Array.isArray(value)) {
@@ -138,6 +171,11 @@ export function parseConfig(
     source.idleAction === "clear" || source.idleAction === "show_idle"
       ? source.idleAction
       : defaultConfig.idleAction;
+  const reportingPeriod = REPORTING_PERIODS.includes(
+    source.reportingPeriod as ReportingPeriod,
+  )
+    ? (source.reportingPeriod as ReportingPeriod)
+    : defaultConfig.reportingPeriod;
   return {
     enabled: booleanSetting(source.enabled, defaultConfig.enabled),
     clientId:
@@ -202,6 +240,30 @@ export function parseConfig(
       defaultConfig.buttonUrl,
       512,
     ).trim(),
+    button2Label: stringSetting(
+      source.button2Label,
+      defaultConfig.button2Label,
+      32,
+    ).trim(),
+    button2Url: stringSetting(
+      source.button2Url,
+      defaultConfig.button2Url,
+      512,
+    ).trim(),
+    partyId: stringSetting(source.partyId, defaultConfig.partyId, 128).trim(),
+    partySize: integerSetting(
+      source.partySize,
+      defaultConfig.partySize,
+      0,
+      1000,
+    ),
+    partyMax: integerSetting(source.partyMax, defaultConfig.partyMax, 0, 1000),
+    endTimestampMinutes: integerSetting(
+      source.endTimestampMinutes,
+      defaultConfig.endTimestampMinutes,
+      0,
+      1440,
+    ),
     ignoredWorkspaces: parseList(source.ignoredWorkspaces),
     suppressPrivateRepos: booleanSetting(
       source.suppressPrivateRepos,
@@ -240,6 +302,13 @@ export function parseConfig(
     text2: stringSetting(source.text2, defaultConfig.text2, 128),
     text3: stringSetting(source.text3, defaultConfig.text3, 128),
     harnessImages: parseHarnessImages(source.harnessImages),
+    reportingPeriod,
+    customDays: integerSetting(
+      source.customDays,
+      defaultConfig.customDays,
+      1,
+      MAX_CUSTOM_DAYS,
+    ),
   };
 }
 

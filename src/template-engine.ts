@@ -9,6 +9,7 @@ import { shortTokenTotal } from "./short-token-total.js";
 export const DISCORD_EMPTY = "\u200b\u200b";
 
 export interface TemplateContext {
+  [key: string]: string | undefined;
   app_name?: string;
   agent_name?: string;
   agent_status?: string;
@@ -35,9 +36,9 @@ export interface TemplateContext {
 
 const TOKEN = /\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g;
 
-/** Names that must never reach a Discord profile, even if a template asks. */
+/** Credentials never render. Session ids and paths are opt-in template data. */
 const BLOCKED =
-  /^(secret|password|credential|api_key|api_token|access_token|token|session_id|sessionid|path|workspace_path|cwd|file_path|directory|cost|estimated_cost|est_cost|prompt|message|message_text)$/i;
+  /^(secret|password|credential|credentials|api_key|api_token|access_token|auth_token|private_key)$/i;
 
 function isBlockedVariable(key: string): boolean {
   return BLOCKED.test(key);
@@ -52,15 +53,15 @@ export function renderTemplate(
     if (rawKey === "token_total_short") {
       return shortTokenTotal(context.token_total);
     }
+    if (rawKey === "recent_session_tokens_short") {
+      return shortTokenTotal(context.recent_session_tokens);
+    }
     if (isBlockedVariable(rawKey)) return "";
     const value = context[rawKey as keyof TemplateContext];
     return value ?? "";
   });
 }
 
-export function templateUses(
-  template: string,
-  key: keyof TemplateContext,
-): boolean {
+export function templateUses(template: string, key: string): boolean {
   return new RegExp(`\\{${key}\\}`).test(template);
 }

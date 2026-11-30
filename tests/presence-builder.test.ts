@@ -35,17 +35,21 @@ function config(overrides: Partial<PluginConfig> = {}): PluginConfig {
 
 const now = 1_700_000_000_000;
 
-test("default templates fill workspace, branch, and agent", () => {
+test("default templates lead with working count and the Lead agent", () => {
   const built = buildPresence({
     config: config(),
-    snapshot: snapshot(),
+    snapshot: snapshot({
+      workingCount: "~3",
+      leadAgent: "codex",
+      leadAgentStatus: "Running",
+    }),
     nowMs: now,
     sessionStartedAtMs: now - 1000,
     lastActivityAtMs: now,
   });
   expect(built.suppressed).toBe(false);
-  expect(built.activity?.details).toBe("Working on billing");
-  expect(built.activity?.state).toBe("Branch: main • Running");
+  expect(built.activity?.details).toBe("Working agents: ~3");
+  expect(built.activity?.state).toBe("codex · Running");
   expect(built.activity?.assets).toBeUndefined();
 });
 
@@ -129,6 +133,8 @@ test("missing workspace, branch, and file data fall back without throwing", () =
 test("privacy flags redact workspace, branch, and agent status", () => {
   const built = buildPresence({
     config: config({
+      detailsTemplate: "{workspace}",
+      stateTemplate: "{git_branch}|{agent_status}",
       showWorkspaceName: false,
       showGitBranch: false,
       showAgentStatus: false,
@@ -138,9 +144,8 @@ test("privacy flags redact workspace, branch, and agent status", () => {
     sessionStartedAtMs: now,
     lastActivityAtMs: now,
   });
-  expect(built.activity?.details).toBe("Working on Hidden");
-  expect(built.activity?.state ?? "").toMatch(/Branch: Hidden/);
-  expect(built.activity?.state ?? "").toMatch(/• Hidden/);
+  expect(built.activity?.details).toBe("Hidden");
+  expect(built.activity?.state ?? "").toBe("Hidden|Hidden");
 });
 
 test("idle presence can clear or switch templates, and Running never goes idle", () => {
@@ -167,7 +172,7 @@ test("idle presence can clear or switch templates, and Running never goes idle",
     snapshot: snapshot({ agentStatus: "Running" }),
   });
   expect(running.suppressed).toBe(false);
-  expect(running.activity?.details).toBe("Working on billing");
+  expect(running.activity?.details).toBe("Working agents:");
 });
 
 test("image URLs pass through, asset keys pass through, and junk images are dropped", () => {
@@ -318,20 +323,30 @@ test("an empty idle large image keeps the active picture", () => {
   expect(built.activity?.assets?.large_image).toBe("orca");
 });
 
-test("the shipped details line stays the workspace line", () => {
-  expect(defaultConfig.detailsTemplate).toBe("Working on {workspace}");
+test("the shipped template has no workspace or repository focus", () => {
+  expect(defaultConfig.detailsTemplate).toBe("Working agents: {working_count}");
+  expect(defaultConfig.stateTemplate).toBe(
+    "{lead_agent} · {lead_agent_status}",
+  );
+  expect(defaultConfig.detailsTemplate).not.toContain("{workspace}");
+  expect(defaultConfig.stateTemplate).not.toContain("{git_branch}");
   const built = buildPresence({
     config: config(),
-    snapshot: snapshot({ workingCount: "3", dashboardCount: "19" }),
+    snapshot: snapshot({
+      workingCount: "3",
+      leadAgent: "codex",
+      leadAgentStatus: "Running",
+    }),
     nowMs: now,
     sessionStartedAtMs: now,
     lastActivityAtMs: now,
   });
-  expect(built.activity?.details).toBe("Working on billing");
+  expect(built.activity?.details).toBe("Working agents: 3");
+  expect(built.activity?.state).toBe("codex · Running");
 });
 
-test("an empty viewed harness stays blank and does not invent a logo", () => {
-  const built = buildPresence({
+test("an explicit image URL is allowed, but a harness URL is not downloaded", () => {
+  const userSupplied = buildPresence({
     config: config({
       stateTemplate: "[{agent_name}]",
       smallImage: "https://cdn.example/antigravity.png",
@@ -342,8 +357,21 @@ test("an empty viewed harness stays blank and does not invent a logo", () => {
     sessionStartedAtMs: now,
     lastActivityAtMs: now,
   });
-  expect(built.activity?.state).toBe("[]");
-  expect(built.activity?.assets?.small_image).toBeUndefined();
+  expect(userSupplied.activity?.state).toBe("[]");
+  expect(userSupplied.activity?.assets?.small_image).toBe(
+    "https://cdn.example/antigravity.png",
+  );
+  const harnessUrl = buildPresence({
+    config: config({
+      harnessImages: { codex: "https://cdn.example/codex.png" },
+      detailsTemplate: "{empty}",
+    }),
+    snapshot: snapshot({ harnessId: "codex" }),
+    nowMs: now,
+    sessionStartedAtMs: now,
+    lastActivityAtMs: now,
+  });
+  expect(harnessUrl.activity?.assets?.small_image).toBeUndefined();
 });
 
 test("session start resets only when asked and the workspace changed", () => {

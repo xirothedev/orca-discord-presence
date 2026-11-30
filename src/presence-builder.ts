@@ -129,9 +129,9 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
     snapshot.harnessId ?? "",
     config.harnessImages,
   );
-  const smallImage = assetKeyOnly(
-    normalizeImage(mappedImage || renderTemplate(config.smallImage, context)),
-  );
+  const smallImage = mappedImage
+    ? assetKeyOnly(normalizeImage(mappedImage))
+    : normalizeImage(renderTemplate(config.smallImage, context));
   const largeText = largeImage
     ? sanitizeText(
         renderTemplate(config.largeImageText, context),
@@ -164,14 +164,47 @@ export function buildPresence(input: PresenceBuildInput): BuiltPresence {
       renderTemplate(config.buttonUrl, context),
     );
   }
+  if (config.button2Label && config.button2Url) {
+    pushButton(
+      buttons,
+      renderTemplate(config.button2Label, context),
+      renderTemplate(config.button2Url, context),
+    );
+  }
+  const partyId = renderTemplate(config.partyId, context).trim();
+  const party =
+    partyId || config.partyMax > 0
+      ? {
+          ...(partyId ? { id: partyId } : {}),
+          ...(config.partyMax > 0
+            ? {
+                size: [
+                  Math.min(config.partySize, config.partyMax),
+                  config.partyMax,
+                ] as [number, number],
+              }
+            : {}),
+        }
+      : undefined;
+  const deadline =
+    config.endTimestampMinutes > 0
+      ? input.sessionStartedAtMs + config.endTimestampMinutes * 60_000
+      : undefined;
+  // Keep a stable deadline: a countdown recomputed from the current time would republish every 15s.
+  const end =
+    deadline !== undefined && deadline > input.nowMs ? deadline : undefined;
 
   const activity: DiscordActivity = {
     type: activityTypeCode(config.activityType),
     status_display_type: statusDisplayCode(config.statusDisplayType),
     ...(details ? { details } : {}),
     ...(state ? { state } : {}),
-    timestamps: { start: input.sessionStartedAtMs },
+    timestamps: {
+      start: input.sessionStartedAtMs,
+      ...(end !== undefined ? { end } : {}),
+    },
     ...(assets ? { assets } : {}),
+    ...(party ? { party } : {}),
     ...(buttons.length > 0 ? { buttons } : {}),
     instance: false,
   };

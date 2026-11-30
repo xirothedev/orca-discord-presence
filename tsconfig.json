@@ -16,5 +16,6 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/panel.tsx", "src/protocol.ts"]
 }

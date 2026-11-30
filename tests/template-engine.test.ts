@@ -82,19 +82,27 @@ test("user text is inserted literally", () => {
   ).toBe("{workspace}");
 });
 
-test("a named secret, path, session id, or cost never becomes text", () => {
+test("credentials stay blocked while host metadata is opt-in", () => {
   const context = {
     secret: "sk-live",
+    api_token: "bot-token",
     session_id: "sess_1",
-    path: "/Users/xirothedev/workspace",
+    lead_workspace_path: "/Users/xirothedev/workspace",
     cost: "$1375.36",
-    token: "bot-token",
     token_total: "12",
   };
   expect(
     renderTemplate(
-      "{secret}{session_id}{path}{cost}{token}|{token_total}",
+      "{secret}{api_token}|{session_id} {lead_workspace_path} {cost}|{token_total}",
       context,
     ),
-  ).toBe("|12");
+  ).toBe("|sess_1 /Users/xirothedev/workspace $1375.36|12");
+});
+
+test("short recent session tokens render from the raw value", () => {
+  expect(
+    renderTemplate("{recent_session_tokens_short}", {
+      recent_session_tokens: "35100000000",
+    }),
+  ).toBe("35.1b");
 });
