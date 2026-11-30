@@ -46,6 +46,6 @@ Before the first public release and after changes to desktop integration, smoke-
 
 ## Maintenance
 
-Dependabot covers Bun dependencies and GitHub Actions. Action references use full commit SHAs with version comments. Bun, Node, and Orca compatibility pins are explicit and reviewed. Update Orca assets and their checked-in hashes together, retain the minimum-version lane, and run all gates after an update.
+Dependabot covers Bun dependencies and GitHub Actions. Action references use full commit SHAs with version comments. Bun, Node, and Orca compatibility pins are explicit and reviewed. `ci/codeql-severities.json` records the security-query severities for the pinned CodeQL bundle because pull-request SARIF can omit its rule table. Regenerate that map from the pinned bundle when updating CodeQL; an unknown security rule fails closed. Update Orca assets and their checked-in hashes together, retain the minimum-version lane, and run all gates after an update.
 
 Use existing GitHub-hosted runners and repository services. The pipeline needs no new paid service or Orca publishing token.
