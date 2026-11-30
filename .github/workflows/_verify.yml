@@ -1,0 +1,34 @@
+name: Reusable Orca verification
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: catalog-${{ github.workflow }}-${{ inputs.version }}
+  cancel-in-progress: false
+jobs:
+  catalog:
+    name: Verify Orca catalog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    environment:
+      name: orca-community
+      url: https://orca.dev/plugins/xirothedev/orca-discord-presence
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Require exact catalog version, commit, content hash, and compatibility
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+          CATALOG_TIMEOUT_SECONDS: "4200"
+        run: node scripts/verify-catalog.mjs

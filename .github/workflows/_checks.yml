@@ -1,0 +1,73 @@
+name: Reusable checks
+on:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    name: Quality
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - name: Format check
+        run: bun fmt --no-script --check
+      - name: Lint with no warnings
+        run: bun run lint
+      - name: Type check worker and Bun tests
+        run: bun run check
+      - name: Unit tests and coverage
+        run: bun run test:coverage
+      - name: Release protocol tests
+        run: node --test scripts/tests/*.test.mjs
+      - name: Workflow security and structure guards
+        run: bun run test:workflows
+      - name: Synchronized release files
+        run: node scripts/check-release-files.mjs
+      - name: Dependency audit
+        run: bun audit --audit-level high
+      - name: Offline Orca validation
+        run: node scripts/orca-cli.mjs validate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+  runtime:
+    name: Runtime (${{ matrix.os }}, Orca ${{ matrix.orca }})
+    if: github.event.pull_request.draft != true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            node: "24.22.1"
+            orca: minimum
+          - os: ubuntu-24.04
+            node: "24.22.3"
+            orca: current
+          - os: windows-2025
+            node: "24.22.3"
+            orca: current
+          - os: macos-15
+            node: "24.22.3"
+            orca: current
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Test with the real Orca loader and worker harness
+        run: node scripts/test-runtime.mjs ${{ matrix.orca }}

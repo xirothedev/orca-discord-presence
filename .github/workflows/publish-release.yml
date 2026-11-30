@@ -1,0 +1,59 @@
+name: Publish release
+on:
+  workflow_dispatch:
+    inputs:
+      expected_version:
+        description: Confirm the version in the merged release PR (X.Y.Z)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: orca-publication
+  queue: max
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
+    env:
+      EXPECTED_VERSION: ${{ inputs.expected_version }}
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - name: Configure repository authentication and release identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Validate approved plan and publish its immutable tag
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs publish
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: orca-release-receipt
+          path: ${{ runner.temp }}/orca-release.json
+          if-no-files-found: ignore
+  verify:
+    needs: publish
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/_verify.yml
+    with:
+      version: ${{ needs.publish.outputs.version }}

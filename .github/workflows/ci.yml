@@ -1,0 +1,112 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types:
+      [
+        opened,
+        synchronize,
+        reopened,
+        edited,
+        ready_for_review,
+        converted_to_draft,
+      ]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  changes:
+    name: Changes and PR title
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code || steps.full.outputs.code }}
+    steps:
+      - name: Require a Conventional Commit PR title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: >-
+          node -e 'const title=process.env.PR_TITLE; if(title.length>100 || !/^(feat|fix|perf|revert|docs|style|refactor|test|build|ci|chore)(\([^\r\n)]+\))?!?: [^\r\n]+$/.test(title)) { console.error("Use a Conventional Commit PR title, up to 100 characters"); process.exit(1); }'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code:
+              - '**'
+              - '!**/*.md'
+              - '!LICENSE'
+      - name: Full uncached scheduled or manual run
+        id: full
+        if: github.event_name != 'pull_request' && github.event_name != 'push'
+        run: echo 'code=true' >> "$GITHUB_OUTPUT"
+  checks:
+    needs: changes
+    if: github.event.pull_request.draft != true && needs.changes.outputs.code == 'true'
+    uses: ./.github/workflows/_checks.yml
+  security:
+    name: CodeQL
+    needs: changes
+    if: github.event.pull_request.draft != true && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:javascript-typescript
+          output: sarif-results
+      - name: Block high and critical security findings
+        run: node scripts/check-codeql.mjs sarif-results
+  gate:
+    name: CI
+    needs: [changes, checks, security]
+    if: always() && github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CHANGES: ${{ needs.changes.result }}
+      CODE: ${{ needs.changes.outputs.code }}
+      CHECKS: ${{ needs.checks.result }}
+      SECURITY: ${{ needs.security.result }}
+    steps:
+      - name: Require every applicable check
+        run: |
+          test "$CHANGES" = success
+          if [ "$CODE" = true ]; then
+            test "$CHECKS" = success
+            test "$SECURITY" = success
+          else
+            test "$CODE" = false
+            test "$CHECKS" = skipped
+            test "$SECURITY" = skipped
+          fi

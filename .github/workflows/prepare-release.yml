@@ -1,0 +1,52 @@
+name: Prepare release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-preparation
+  queue: max
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - name: Configure repository authentication and release identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Plan approved release files without publishing
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs prepare
+      - name: Format version files for the release PR
+        run: bun fmt --no-script package.json orca-plugin.json
+      - name: Open the release pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BRANCH: ${{ steps.plan.outputs.branch }}
+          RELEASE_VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          git switch -c "$RELEASE_BRANCH"
+          git add package.json orca-plugin.json CHANGELOG.md .release/plan.json
+          git commit -m "chore(release): prepare $RELEASE_VERSION"
+          git push origin "$RELEASE_BRANCH"
+          gh pr create --base main --head "$RELEASE_BRANCH" --title "chore(release): $RELEASE_VERSION" --body-file "$RUNNER_TEMP/release-pr.md"

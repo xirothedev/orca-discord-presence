@@ -88,10 +88,12 @@ The status bar item stays visible so the worker is not stopped between events.
 
 ## Publish checklist
 
-1. `bun test`, `bun fmt --check`, `bun lint`, and `bun check` pass, then `bun run validate:plugin` passes.
-2. Commit `orca-plugin.json` with the version you are releasing.
-3. Tag that commit and push the tag: `git tag -a v1.0.0 -m v1.0.0 && git push origin v1.0.0`.
-4. Add the topic: `gh repo edit <owner>/<repo> --add-topic orca-plugin`.
-5. Confirm the listing at `https://orca.dev/plugins/<owner>/<repo>`.
+1. Use Conventional Commit PR titles and squash merging. Required CI validates the plugin on Linux, Windows, and macOS.
+2. Start **Prepare release** on `main`. Review and merge its version, changelog, and release-plan PR.
+3. Start **Publish release** and confirm the expected version. The first release is `0.0.1`; semantic-release calculates subsequent versions.
+4. Deployment succeeds only when the exact version, commit, and content hash are verified in Orca's catalog.
+5. Keep published tags immutable. Use a new corrective release for recovery.
+
+See [CI and Orca delivery](./docs/ci-cd.md) for toolchain pins, checks, release approvals, desktop smoke tests, and recovery.
 
 `publisher` is set to `xirothedev` so a local folder installs as `xirothedev.discord-rpc`. Catalog installs name the publisher from the GitHub owner. `validate` warns that `publisher` is deprecated; that warning is expected.

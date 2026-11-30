@@ -55,6 +55,7 @@ export class DiscordIpcClient {
   private reconnectTimer: NodeJS.Timeout | undefined;
   private flushTimer: NodeJS.Timeout | undefined;
   private pending: DiscordActivity | null | undefined;
+  private activity: DiscordActivity | null | undefined;
   private lastSent = "";
   private lastSentAt = 0;
   private lastLoggedError = "";
@@ -88,6 +89,7 @@ export class DiscordIpcClient {
   /** Queue an activity. Identical payloads are skipped. Discord's 15s gate is enforced. */
   setActivity(activity: DiscordActivity | null): void {
     if (this.disposed) return;
+    this.activity = activity;
     this.pending = activity;
     this.scheduleFlush();
   }
@@ -135,6 +137,10 @@ export class DiscordIpcClient {
     this.connecting = true;
     try {
       const found = await this.openFirstSocket();
+      if (this.disposed) {
+        found?.destroy();
+        return;
+      }
       if (!found) {
         this.logError(
           "Discord IPC socket not found. Is the Discord desktop app running?",
@@ -143,6 +149,8 @@ export class DiscordIpcClient {
         return;
       }
       this.socket = found;
+      this.lastSent = "";
+      this.pending = this.activity;
       this.ready = true;
       this.attempt = 0;
       this.lastLoggedError = "";

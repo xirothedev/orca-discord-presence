@@ -5,8 +5,8 @@ exact = true
 linker = "hoisted"
 
 [run]
-# Run package bins with Bun instead of spawning Node for every script.
-bun = true
+# Honor explicit Node commands for worker tests and semantic-release.
+bun = false
 
 [test]
 root = "./tests"
@@ -17,7 +17,7 @@ coverageSkipTestFiles = true
 # semi = false
 
 [lint]
-typeAware = true
+typeAware = false
 
 [lint.rules]
 # "no-console" = "warn"

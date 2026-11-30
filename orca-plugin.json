@@ -5,7 +5,7 @@
   "id": "discord-rpc",
   "publisher": "xirothedev",
   "name": "Orca Discord RPC",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "Stream the focused Orca workspace, git worktree, and coding-agent status to a local Discord client.",
   "author": {
     "name": "Xiro The Dev"
