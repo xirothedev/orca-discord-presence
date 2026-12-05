@@ -18,12 +18,12 @@ jobs:
     env:
       HUSKY: "0"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: ./.github/actions/setup-toolchain
+      - uses: $/.github/actions/setup-toolchain
       - name: Configure repository authentication and release identity
         env:
           GH_TOKEN: ${{ github.token }}
