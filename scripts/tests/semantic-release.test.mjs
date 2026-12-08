@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
+import { minimumOrcaRange } from "../release-plan.mjs";
 
 test("the pinned engine calculates, guards, and releases only to a local Git fixture", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "semantic-protocol-"));
@@ -53,7 +54,7 @@ test("the pinned engine calculates, guards, and releases only to a local Git fix
       id: "discord-rpc",
       version: "0.0.1",
       pluginApi: 1,
-      engines: { orca: ">=1.4.248" },
+      engines: { orca: minimumOrcaRange },
     }),
   );
   await writeFile(
