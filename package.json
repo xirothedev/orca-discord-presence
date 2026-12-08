@@ -38,5 +38,8 @@
     "husky": "9.1.7",
     "lint-staged": "17.6.3",
     "semantic-release": "26.0.1"
+  },
+  "overrides": {
+    "tar": "^8.0.0"
   }
 }
