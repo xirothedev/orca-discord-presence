@@ -28,6 +28,18 @@ test("settings reject wrong types and bound numeric input", () => {
     defaultConfig.idleTimeoutSeconds,
   );
   assert.deepEqual(parseConfig(null), defaultConfig);
+  assert.equal(parseConfig({ activityType: "nope" }).activityType, "playing");
+  assert.equal(
+    parseConfig({ statusDisplayType: "state" }).statusDisplayType,
+    "state",
+  );
+  assert.deepEqual(
+    parseConfig({
+      harnessImages:
+        "Codex=codex-badge\nnot a line\nclaude=https://cdn.example/logo.png",
+    }).harnessImages,
+    { codex: "codex-badge" },
+  );
 });
 
 test("list settings trim, filter and round-trip their manifest representation", () => {

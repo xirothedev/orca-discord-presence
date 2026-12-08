@@ -1,3 +1,12 @@
+import type { ActivityTypeName, StatusDisplayName } from "./activity-fields.js";
+import { parseActivityType, parseStatusDisplay } from "./activity-fields.js";
+import {
+  REPORTING_PERIODS,
+  type ReportingPeriod,
+} from "./reporting-periods.js";
+import { parseHarnessImages } from "./harness-images.js";
+import { ORCA_IMAGE } from "./agent-images.js";
+
 /**
  * Plugin settings. Orca's manifest schema only allows string, number, integer,
  * and boolean, so list settings are newline-separated strings and parsed here
@@ -7,8 +16,10 @@
 export const PLACEHOLDER_CLIENT_ID = "123456789012345678";
 export const MIN_IDLE_TIMEOUT_SECONDS = 30;
 export const MAX_IDLE_TIMEOUT_SECONDS = 86_400;
+export const MAX_CUSTOM_DAYS = 365;
 
 export type IdleAction = "show_idle" | "clear";
+export type { ReportingPeriod } from "./reporting-periods.js";
 
 export interface PluginConfig {
   enabled: boolean;
@@ -26,6 +37,13 @@ export interface PluginConfig {
   showRepoButton: boolean;
   buttonLabel: string;
   buttonUrl: string;
+  button2Label: string;
+  button2Url: string;
+  partyId: string;
+  partySize: number;
+  partyMax: number;
+  showAgentParty: boolean;
+  endTimestampMinutes: number;
   ignoredWorkspaces: string[];
   suppressPrivateRepos: boolean;
   publicRepoAllowlist: string[];
@@ -35,24 +53,40 @@ export interface PluginConfig {
   idleStateTemplate: string;
   idleLargeImage: string;
   resetTimestampOnWorkspaceChange: boolean;
+  activityType: ActivityTypeName;
+  statusDisplayType: StatusDisplayName;
+  text1: string;
+  text2: string;
+  text3: string;
+  harnessImages: Record<string, string>;
+  showAgentImages: boolean;
+  reportingPeriod: ReportingPeriod;
+  customDays: number;
 }
 
 export const defaultConfig: PluginConfig = {
   enabled: true,
   clientId: PLACEHOLDER_CLIENT_ID,
   appName: "Orca",
-  detailsTemplate: "Working on {workspace}",
-  stateTemplate: "Branch: {git_branch} • {agent_name} ({agent_status})",
-  largeImage: "",
+  detailsTemplate: "{agent_summary}",
+  stateTemplate: "{lead_agent} · {lead_agent_status}",
+  largeImage: ORCA_IMAGE,
   largeImageText: "{app_name}",
   smallImage: "",
-  smallImageText: "{agent_name} ({agent_status})",
+  smallImageText: "{lead_agent} · {lead_agent_status}",
   showWorkspaceName: true,
   showGitBranch: true,
   showAgentStatus: true,
   showRepoButton: true,
-  buttonLabel: "",
-  buttonUrl: "",
+  buttonLabel: "Get Orca",
+  buttonUrl: "https://github.com/stablyai/orca",
+  button2Label: "Discord Presence",
+  button2Url: "https://github.com/xirothedev/orca-discord-presence",
+  partyId: "",
+  partySize: 0,
+  partyMax: 0,
+  showAgentParty: true,
+  endTimestampMinutes: 0,
   ignoredWorkspaces: [],
   suppressPrivateRepos: true,
   publicRepoAllowlist: [],
@@ -62,6 +96,15 @@ export const defaultConfig: PluginConfig = {
   idleStateTemplate: "{app_name}",
   idleLargeImage: "",
   resetTimestampOnWorkspaceChange: false,
+  activityType: "playing",
+  statusDisplayType: "name",
+  text1: "",
+  text2: "",
+  text3: "",
+  harnessImages: {},
+  showAgentImages: true,
+  reportingPeriod: "session",
+  customDays: 7,
 };
 
 export function parseList(value: unknown): string[] {
@@ -122,6 +165,11 @@ export function parseConfig(
     source.idleAction === "clear" || source.idleAction === "show_idle"
       ? source.idleAction
       : defaultConfig.idleAction;
+  const reportingPeriod = REPORTING_PERIODS.includes(
+    source.reportingPeriod as ReportingPeriod,
+  )
+    ? (source.reportingPeriod as ReportingPeriod)
+    : defaultConfig.reportingPeriod;
   return {
     enabled: booleanSetting(source.enabled, defaultConfig.enabled),
     clientId:
@@ -186,6 +234,34 @@ export function parseConfig(
       defaultConfig.buttonUrl,
       512,
     ).trim(),
+    button2Label: stringSetting(
+      source.button2Label,
+      defaultConfig.button2Label,
+      32,
+    ).trim(),
+    button2Url: stringSetting(
+      source.button2Url,
+      defaultConfig.button2Url,
+      512,
+    ).trim(),
+    partyId: stringSetting(source.partyId, defaultConfig.partyId, 128).trim(),
+    partySize: integerSetting(
+      source.partySize,
+      defaultConfig.partySize,
+      0,
+      1000,
+    ),
+    partyMax: integerSetting(source.partyMax, defaultConfig.partyMax, 0, 1000),
+    showAgentParty: booleanSetting(
+      source.showAgentParty,
+      defaultConfig.showAgentParty,
+    ),
+    endTimestampMinutes: integerSetting(
+      source.endTimestampMinutes,
+      defaultConfig.endTimestampMinutes,
+      0,
+      1440,
+    ),
     ignoredWorkspaces: parseList(source.ignoredWorkspaces),
     suppressPrivateRepos: booleanSetting(
       source.suppressPrivateRepos,
@@ -217,6 +293,23 @@ export function parseConfig(
     resetTimestampOnWorkspaceChange: booleanSetting(
       source.resetTimestampOnWorkspaceChange,
       defaultConfig.resetTimestampOnWorkspaceChange,
+    ),
+    activityType: parseActivityType(source.activityType),
+    statusDisplayType: parseStatusDisplay(source.statusDisplayType),
+    text1: stringSetting(source.text1, defaultConfig.text1, 128),
+    text2: stringSetting(source.text2, defaultConfig.text2, 128),
+    text3: stringSetting(source.text3, defaultConfig.text3, 128),
+    harnessImages: parseHarnessImages(source.harnessImages),
+    showAgentImages: booleanSetting(
+      source.showAgentImages,
+      defaultConfig.showAgentImages,
+    ),
+    reportingPeriod,
+    customDays: integerSetting(
+      source.customDays,
+      defaultConfig.customDays,
+      1,
+      MAX_CUSTOM_DAYS,
     ),
   };
 }

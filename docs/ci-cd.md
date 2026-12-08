@@ -4,7 +4,7 @@ The pipeline validates changes, prepares reviewed releases, and publishes this p
 
 ## Compatibility and checks
 
-The worker supports Orca `>=1.4.248`, plugin API major 1. Orca runs it in Node, not Bun. Runtime tests use Orca's checksum-pinned TypeScript loader and `orca/testing` assets from the minimum supported release and a pinned current release.
+The worker supports Orca `>=1.4.260`, plugin API major 1. Orca runs it in Node, not Bun. Runtime tests use Orca's checksum-pinned TypeScript loader and `orca/testing` assets from the minimum supported release and a pinned current release. The manifest's minimum version must match the minimum pin in `ci/toolchain.json`.
 
 Required platform lanes cover Linux x64, Windows x64, and macOS ARM64. Linux also exercises the minimum supported Orca version. These lanes test local Unix sockets or Windows named pipes, configuration, reconnect behavior, worker activation, and cleanup without a running Discord desktop client. They do not certify every supported CPU or older OS release.
 

@@ -5,6 +5,9 @@ import type {
   RepoVisibility,
   WorkspaceSnapshot,
 } from "./presence-builder.js";
+import { AGENT_STATE_RANK } from "./global-presence.js";
+import { focusedAgentStatusLabel } from "./presence-snapshot.js";
+import { viewedHarness } from "./viewed-harness.js";
 
 /**
  * Reads Orca through the documented host API only.
@@ -69,61 +72,15 @@ export interface AgentObservation {
   stateStartedAt: number;
 }
 
-const AGENT_NAMES: Record<string, string> = {
-  claude: "Claude Code",
-  "claude-code": "Claude Code",
-  codex: "Codex",
-  "openai-codex": "Codex",
-  cursor: "Cursor",
-  gemini: "Gemini",
-  aider: "Aider",
-  opencode: "OpenCode",
-  amp: "Amp",
-  pi: "Pi",
-};
-
 export function mapAgentStatus(state: string | undefined): AgentStatusLabel {
-  switch (state) {
-    case "working":
-      return "Running";
-    case "blocked":
-    case "waiting":
-      return "Waiting";
-    case "thinking":
-      return "Thinking";
-    case "done":
-      return "Idle";
-    default:
-      return "Idle";
-  }
+  return focusedAgentStatusLabel(state ?? "");
 }
-
-export function formatAgentName(
-  agent: string | null | undefined,
-  title: string | null | undefined,
-): string {
-  const key = agent?.trim().toLowerCase() ?? "";
-  if (key && AGENT_NAMES[key]) return AGENT_NAMES[key];
-  if (key)
-    return key
-      .replace(/[-_]+/g, " ")
-      .replace(/\b\w/g, (char) => char.toUpperCase());
-  const trimmedTitle = title?.trim();
-  return trimmedTitle || "Agent";
-}
-
-const STATE_RANK: Record<OrcaAgentRow["state"], number> = {
-  working: 0,
-  waiting: 1,
-  blocked: 2,
-  done: 3,
-};
 
 export function pickPrimaryAgent(
   agents: readonly AgentObservation[],
 ): AgentObservation | undefined {
   return [...agents].sort((left, right) => {
-    const rank = STATE_RANK[left.state] - STATE_RANK[right.state];
+    const rank = AGENT_STATE_RANK[left.state] - AGENT_STATE_RANK[right.state];
     return rank !== 0 ? rank : right.stateStartedAt - left.stateStartedAt;
   })[0];
 }
@@ -192,7 +149,11 @@ export async function readOrcaSnapshot(
     {},
   );
   if (!context) {
-    return blankSnapshot();
+    return {
+      ...blankSnapshot(),
+      agentCount: String(agents.length),
+      harnessId: "",
+    };
   }
   const listed = await readWorkspaceRow(host, context);
   const path = listed?.path ?? "";
@@ -201,14 +162,15 @@ export async function readOrcaSnapshot(
     ? await readLocalGit(path)
     : { url: "", owner: "", repo: "", branch: "" };
   const primary = pickPrimaryAgent(agents);
-  const extraActive = agents.filter((agent) => agent.state !== "done").length;
-  const agentName = primary
-    ? formatAgentName(primary.agent, primary.title)
-    : "";
-  const named =
-    agentName && extraActive > 1
-      ? `${agentName} +${extraActive - 1}`
-      : agentName;
+  // Host API 1.10 does not say which terminal is in front.
+  const harness = viewedHarness({
+    panes: agents.flatMap((agent) =>
+      agent.terminalId
+        ? [{ id: agent.terminalId, agent: agent.agent ?? null }]
+        : [],
+    ),
+  });
+  const agentName = harness.name;
   const worktreeName =
     listed?.kind === "worktree" ? listed.name : baseName(path);
   return {
@@ -220,8 +182,10 @@ export async function readOrcaSnapshot(
     gitOwner: git.owner,
     gitUrl: git.url,
     repoVisibility: "unknown",
-    agentName: named,
+    agentName,
     agentStatus: mapAgentStatus(primary?.state),
+    agentCount: String(agents.length),
+    harnessId: harness.agentId,
     fileName: "",
     fileExtension: "",
     lang: "",
