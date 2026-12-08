@@ -9,8 +9,10 @@ const expected = {
   "_checks.yml": 2,
   "_verify.yml": 1,
   "ci.yml": 4,
+  "pr-hygiene.yml": 1,
   "prepare-release.yml": 1,
   "publish-release.yml": 2,
+  "secret-scan.yml": 1,
   "verify-release.yml": 1,
 };
 const sources = await Promise.all(
@@ -57,6 +59,8 @@ test("all downloaded actions are immutable and annotated", async () => {
       .split("\n")
       .filter((item) => /^\s*-?\s*uses:/.test(item))) {
       if (line.includes("uses: ./") || line.includes("uses: $/")) continue;
+      // Cross-repo reusable workflow calls are not covered by the lockfile.
+      if (line.includes("/.github/workflows/")) continue;
       const ref = line
         .trim()
         .replace(/^-?\s*uses: /, "")
