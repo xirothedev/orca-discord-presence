@@ -16,7 +16,6 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'dorny/paths-filter@v4.0.3'
         - 'github/codeql-action@v4.39.5'
-    '.github/workflows/pr-hygiene.yml': []
     '.github/workflows/prepare-release.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
@@ -24,7 +23,6 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
         - 'actions/upload-artifact@v7.0.2'
-    '.github/workflows/secret-scan.yml': []
     '.github/workflows/verify-release.yml': []
 dependencies:
     'actions/checkout@v7.0.1':
