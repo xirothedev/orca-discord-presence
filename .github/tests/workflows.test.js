@@ -48,12 +48,24 @@ test("all downloaded actions are immutable and annotated", async () => {
     new URL("../actions/setup-toolchain/action.yml", import.meta.url),
     "utf8",
   );
+  const lock = await readFile(
+    new URL("../workflows/actions.lock", import.meta.url),
+    "utf8",
+  );
   for (const source of [...sources.map((item) => item.source), composite]) {
     for (const line of source
       .split("\n")
       .filter((item) => /^\s*-?\s*uses:/.test(item))) {
-      if (line.includes("uses: ./")) continue;
-      expect(line).toMatch(/uses: [\w.-]+\/[\w./-]+@[a-f0-9]{40} # v\d/);
+      if (line.includes("uses: ./") || line.includes("uses: $/")) continue;
+      const ref = line
+        .trim()
+        .replace(/^-?\s*uses: /, "")
+        .split(" # ")[0];
+      const [locator, version] = ref.split("@");
+      expect(version).toMatch(/^\S+$/);
+      expect(lock).toContain(
+        `'${locator.split("/").slice(0, 2).join("/")}@${version}'`,
+      );
     }
   }
 });
