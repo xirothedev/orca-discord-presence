@@ -29,7 +29,8 @@ test("status state follows the real IPC handshake and close", async () => {
     sockets.push(socket);
     const parser = new FrameParser();
     socket.on("data", (chunk) => {
-      for (const frame of parser.push(chunk)) {
+      const data = typeof chunk === "string" ? Buffer.from(chunk) : chunk;
+      for (const frame of parser.push(data)) {
         if (frame.op !== 0) continue;
         socket.write(
           encodeFrame(1, {
