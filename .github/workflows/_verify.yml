@@ -24,7 +24,7 @@ jobs:
           ref: refs/tags/v${{ inputs.version }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
       - name: Require exact catalog version, commit, content hash, and compatibility

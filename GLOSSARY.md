@@ -93,8 +93,8 @@ The hover text on the large image.
 _Avoid_: Big text, tooltip, details
 
 **Small image**:
-The badge on the large image. It can use a Discord asset key or a public image URL chosen by the user; Orca logos are not downloaded by the plugin.
-_Avoid_: Logo, downloaded icon, primary agent
+The badge on the large image. It can represent the Lead agent.
+_Avoid_: Primary agent, focused agent
 
 **Small text**:
 The hover text on the small image.

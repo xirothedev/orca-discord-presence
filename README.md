@@ -12,6 +12,7 @@ Use these in details, state, image text, and buttons. `{empty}` is a blank Disco
 
 | Variable | Meaning |
 | --- | --- |
+| `{agent_summary}` | Working, waiting and blocked counts; partial counts use `~`. Shows an unavailable message if counts are unknown. |
 | `{working_count}` | Working agents across every workspace the public API lists. A snapshot, shown with `~` when coverage is partial. |
 | `{agent_count}`, `{waiting_count}`, `{blocked_count}`, `{done_count}`, `{engaged_count}` | Agent counts from the same snapshot. |
 | `{workspace_count}`, `{host_count}` | Workspaces and hosts Orca can list. |
@@ -34,7 +35,9 @@ Use these in details, state, image text, and buttons. `{empty}` is a blank Disco
 
 Credentials are still blocked even if a template names them. Session ids and paths are allowed because the person choosing the template owns publication.
 
-The shipped template is `Working agents: {working_count}` and `{lead_agent} · {lead_agent_status}`. It has no repository or workspace focus.
+The shipped templates are `{agent_summary}` and `{lead_agent} · {lead_agent_status}`. They do not include repository or workspace identifiers. The default buttons link to Orca and this plugin. An allowed repository button takes the first slot, ahead of the custom buttons.
+
+The default party size shows Working / total observed Agents when coverage is complete and at least one Agent is present. It is a status ratio, not a capacity or an invitation. Turn it off with **Show working / total agents**, or set a manual party maximum to override it. No countdown is enabled by default.
 
 ## Reporting period and coverage
 
@@ -46,7 +49,7 @@ Choose Session (default), Today, Last 7 days, Last 30 days, All available, or Cu
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and create an application.
 2. Copy the Application ID. That is the Discord Client ID setting. The default `123456789012345678` is a placeholder and will not connect.
-3. Upload asset keys on the application's Rich Presence art assets if you use them; keys are names like `orca`. Both images may be an uploaded key or an HTTP(S) URL you supply. Harness image mappings accept only asset keys: the plugin never downloads or bundles logos.
+3. The default large image and most Lead agent images link to public PNGs in Orca's source at a pinned revision. The list covers the 45 Agent launchers at that revision, including aliases. For Claude, Codex, Pi and OMP the default uses Google's favicon service; Aider uses its own site's icon. Discord fetches these URLs, so image availability depends on those services and the request reveals which image was requested. You can turn off default Lead agent images, choose an HTTP(S) URL, or map an agent id to an asset key uploaded to your Discord application. Mapping entries accept only asset keys. Brand rights belong to their owners.
 4. Discord desktop must be running on this machine. The browser app has no IPC socket. Flatpak (`app/com.discordapp.Discord`) and Snap (`snap.discord`) sockets are scanned, as are `discord-ipc-0` through `discord-ipc-9`.
 
 Presence updates at most once every 15 seconds, and only when the text actually changed.

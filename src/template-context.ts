@@ -17,12 +17,20 @@ export function buildTemplateContext(
   const lang = snapshot.lang.trim();
   const showWorkspace = config.showWorkspaceName;
   const showBranch = config.showGitBranch;
+  const counts = [
+    [snapshot.workingCount, "working"],
+    [snapshot.waitingCount, "waiting"],
+    [snapshot.blockedCount, "blocked"],
+  ].filter(([value]) => text(value));
   return {
     app_name: fallback(config.appName, "Orca"),
     agent_name: snapshot.agentName.trim(),
     agent_status: config.showAgentStatus
       ? snapshot.agentStatus || "Idle"
       : hidden,
+    agent_summary:
+      counts.map(([value, label]) => `${text(value)} ${label}`).join(" · ") ||
+      "Agent activity unavailable",
     working_count: text(snapshot.workingCount),
     dashboard_count: text(snapshot.dashboardCount),
     token_total: text(snapshot.tokenTotal),

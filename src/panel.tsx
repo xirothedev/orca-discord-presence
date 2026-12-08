@@ -222,6 +222,14 @@ export default function Panel() {
             value={str(current, "partyId")}
             onChange={(value) => save("partyId", value)}
           />
+          <Switch
+            label="Show working / total agents"
+            checked={bool(current, "showAgentParty")}
+            onChange={(value) => save("showAgentParty", value)}
+          />
+          <Text muted size="xs">
+            Uses complete snapshots only. A manual party maximum overrides it.
+          </Text>
           <Input
             label="Party size"
             value={partySizeRaw}
@@ -368,11 +376,17 @@ export default function Panel() {
       </Collapsible>
       <Collapsible
         title="Agent images"
-        description="Map a harness id to an uploaded asset key."
+        description="Choose images for the Lead agent."
       >
         <Stack gap="sm">
+          <Switch
+            label="Show Lead agent image"
+            checked={bool(current, "showAgentImages")}
+            onChange={(value) => save("showAgentImages", value)}
+          />
           <Text muted size="xs">
-            One id=asset-key per line. URLs here are ignored.
+            Default images use public URLs. Override with one id=asset-key per
+            line. URLs in the mapping are ignored.
           </Text>
           <Textarea
             label="Harness images"

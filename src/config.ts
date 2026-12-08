@@ -5,6 +5,7 @@ import {
   type ReportingPeriod,
 } from "./reporting-periods.js";
 import { parseHarnessImages } from "./harness-images.js";
+import { ORCA_IMAGE } from "./agent-images.js";
 
 /**
  * Plugin settings. Orca's manifest schema only allows string, number, integer,
@@ -41,6 +42,7 @@ export interface PluginConfig {
   partyId: string;
   partySize: number;
   partyMax: number;
+  showAgentParty: boolean;
   endTimestampMinutes: number;
   ignoredWorkspaces: string[];
   suppressPrivateRepos: boolean;
@@ -57,6 +59,7 @@ export interface PluginConfig {
   text2: string;
   text3: string;
   harnessImages: Record<string, string>;
+  showAgentImages: boolean;
   reportingPeriod: ReportingPeriod;
   customDays: number;
 }
@@ -65,23 +68,24 @@ export const defaultConfig: PluginConfig = {
   enabled: true,
   clientId: PLACEHOLDER_CLIENT_ID,
   appName: "Orca",
-  detailsTemplate: "Working agents: {working_count}",
+  detailsTemplate: "{agent_summary}",
   stateTemplate: "{lead_agent} · {lead_agent_status}",
-  largeImage: "",
+  largeImage: ORCA_IMAGE,
   largeImageText: "{app_name}",
   smallImage: "",
-  smallImageText: "{agent_status}",
+  smallImageText: "{lead_agent} · {lead_agent_status}",
   showWorkspaceName: true,
   showGitBranch: true,
   showAgentStatus: true,
   showRepoButton: true,
-  buttonLabel: "",
-  buttonUrl: "",
-  button2Label: "",
-  button2Url: "",
+  buttonLabel: "Get Orca",
+  buttonUrl: "https://github.com/stablyai/orca",
+  button2Label: "Discord Presence",
+  button2Url: "https://github.com/xirothedev/orca-discord-presence",
   partyId: "",
   partySize: 0,
   partyMax: 0,
+  showAgentParty: true,
   endTimestampMinutes: 0,
   ignoredWorkspaces: [],
   suppressPrivateRepos: true,
@@ -98,6 +102,7 @@ export const defaultConfig: PluginConfig = {
   text2: "",
   text3: "",
   harnessImages: {},
+  showAgentImages: true,
   reportingPeriod: "session",
   customDays: 7,
 };
@@ -247,6 +252,10 @@ export function parseConfig(
       1000,
     ),
     partyMax: integerSetting(source.partyMax, defaultConfig.partyMax, 0, 1000),
+    showAgentParty: booleanSetting(
+      source.showAgentParty,
+      defaultConfig.showAgentParty,
+    ),
     endTimestampMinutes: integerSetting(
       source.endTimestampMinutes,
       defaultConfig.endTimestampMinutes,
@@ -291,6 +300,10 @@ export function parseConfig(
     text2: stringSetting(source.text2, defaultConfig.text2, 128),
     text3: stringSetting(source.text3, defaultConfig.text3, 128),
     harnessImages: parseHarnessImages(source.harnessImages),
+    showAgentImages: booleanSetting(
+      source.showAgentImages,
+      defaultConfig.showAgentImages,
+    ),
     reportingPeriod,
     customDays: integerSetting(
       source.customDays,

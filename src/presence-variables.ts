@@ -19,6 +19,13 @@ export interface PresenceVariable {
 
 export const PRESENCE_VARIABLES: readonly PresenceVariable[] = [
   {
+    key: "agent_summary",
+    label: "Agent activity summary",
+    group: "Live activity",
+    source: "agents.list across workspace.list",
+    availability: "Working, waiting, and blocked counts; ~ when partial",
+  },
+  {
     key: "app_name",
     label: "App name",
     group: "Presence",
