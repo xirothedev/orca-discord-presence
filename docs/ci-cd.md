@@ -10,7 +10,7 @@ Required platform lanes cover Linux x64, Windows x64, and macOS ARM64. Linux als
 
 Formatting, linting, type checking, the existing Bun tests, release/workflow guards, dependency auditing, and offline Orca validation run centrally. CodeQL retains its SARIF output for diagnosis and fails on high or critical security findings, extraction errors, or unknown security results. CodeQL scans on pull requests, main, and a weekly schedule. Required checks block merging; dependency updates remain reviewed pull requests.
 
-Bun is pinned by `package.json#packageManager`, with its executable revision checked before project scripts run. The published canary is installed through npm because the declared stable Bun version did not exist and the inspected setup-bun resolver could not install this immutable npm canary. This is a narrow exception to the team's setup-bun example, not permission to use a moving canary. Node 24 runs plugin tests; Node 26 runs semantic-release.
+Bun is pinned by `package.json#packageManager`, with its executable revision and Linux binary checksum checked before project scripts run. It is installed through npm so the runner uses exactly the reviewed version instead of a resolver's moving latest. Node 24 runs plugin tests; Node 26 runs semantic-release.
 
 ## Preparing a release
 
