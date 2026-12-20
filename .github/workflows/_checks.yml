@@ -49,16 +49,16 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            node: "24.22.1"
+            node: "24.24.0"
             orca: minimum
           - os: ubuntu-24.04
-            node: "24.22.3"
+            node: "24.24.0"
             orca: current
           - os: windows-2025
-            node: "24.22.3"
+            node: "24.24.0"
             orca: current
           - os: macos-15
-            node: "24.22.3"
+            node: "24.24.0"
             orca: current
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
