@@ -1,4 +1,4 @@
-name: Reusable Orca verification
+name: Verify Orca
 on:
   workflow_call:
     inputs:
@@ -11,7 +11,7 @@ concurrency:
   group: catalog-${{ github.workflow }}-${{ inputs.version }}
   cancel-in-progress: false
 jobs:
-  catalog:
+  verify:
     name: Verify Orca catalog
     runs-on: ubuntu-24.04
     timeout-minutes: 75

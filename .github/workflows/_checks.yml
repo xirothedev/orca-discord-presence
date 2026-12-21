@@ -1,4 +1,4 @@
-name: Reusable checks
+name: Checks
 on:
   workflow_call:
 permissions:
@@ -41,7 +41,7 @@ jobs:
           name: coverage
           path: coverage/lcov.info
           if-no-files-found: ignore
-  runtime:
+  test-runtime:
     name: Runtime (${{ matrix.os }}, Orca ${{ matrix.orca }})
     if: github.event.pull_request.draft != true
     strategy:
