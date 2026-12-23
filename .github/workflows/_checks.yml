@@ -1,4 +1,4 @@
-name: Reusable checks
+name: Checks
 on:
   workflow_call:
 permissions:
@@ -41,7 +41,7 @@ jobs:
           name: coverage
           path: coverage/lcov.info
           if-no-files-found: ignore
-  runtime:
+  test-runtime:
     name: Runtime (${{ matrix.os }}, Orca ${{ matrix.orca }})
     if: github.event.pull_request.draft != true
     strategy:
@@ -49,16 +49,16 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-            node: "24.22.1"
+            node: "24.24.0"
             orca: minimum
           - os: ubuntu-24.04
-            node: "24.22.3"
+            node: "24.24.0"
             orca: current
           - os: windows-2025
-            node: "24.22.3"
+            node: "24.24.0"
             orca: current
           - os: macos-15
-            node: "24.22.3"
+            node: "24.24.0"
             orca: current
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10

@@ -14,7 +14,10 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    "noImplicitReturns": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force"
   },
   "include": ["src"],
   "exclude": ["src/panel.tsx", "src/protocol.ts"]

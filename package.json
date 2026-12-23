@@ -6,10 +6,10 @@
   "type": "module",
   "license": "MIT",
   "author": "Xiro The Dev",
-  "packageManager": "bun@1.4.5-canary.20261129.1",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=22",
-    "bun": ">=1.4.5"
+    "bun": ">=1.5.0"
   },
   "scripts": {
     "check": "bun check --no-script && bun check --no-script -p tsconfig.test.json && bun check --no-script -p tsconfig.panel.json",
@@ -34,10 +34,10 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "bun-types": "1.4.5",
+    "bun-types": "1.5.0",
     "husky": "9.1.7",
     "lint-staged": "17.7.0",
-    "semantic-release": "26.0.2"
+    "semantic-release": "26.0.3"
   },
   "overrides": {
     "tar": "^8.0.0"

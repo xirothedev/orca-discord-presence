@@ -12,7 +12,7 @@ assert.equal(
 );
 assert.equal(process.arch, "x64", "The pinned Bun binary is Linux x64");
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
-assert.match(pkg.packageManager, /^bun@\d+\.\d+\.\d+-canary\.\d{8}\.\d+$/);
+assert.match(pkg.packageManager, /^bun@\d+\.\d+\.\d+(-canary\.\d{8}\.\d+)?$/);
 const prefix = await mkdtemp(
   join(process.env.RUNNER_TEMP || tmpdir(), "orca-bun-"),
 );
