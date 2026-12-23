@@ -75,7 +75,8 @@ test("all downloaded actions are immutable and annotated", async () => {
 });
 
 test("CI covers three real platform lanes and the minimum/current Orca loader", () => {
-  const matrix = byName("_checks.yml").jobs.runtime.strategy.matrix.include;
+  const matrix =
+    byName("_checks.yml").jobs["test-runtime"].strategy.matrix.include;
   expect(new Set(matrix.map((item) => item.os))).toEqual(
     new Set(["ubuntu-24.04", "windows-2025", "macos-15"]),
   );
@@ -85,9 +86,9 @@ test("CI covers three real platform lanes and the minimum/current Orca loader", 
   expect(matrix.every((item) => item.node.startsWith("24."))).toBe(true);
   const ci = byName("ci.yml");
   expect(ci.jobs.changes.steps[0].uses).toBeUndefined();
-  expect(ci.jobs.gate.needs).toEqual(["changes", "checks", "security"]);
-  expect(ci.jobs.gate.if).toContain("always()");
-  expect(ci.jobs.gate.if).toContain("draft != true");
+  expect(ci.jobs["ci-success"].needs).toEqual(["changes", "checks", "codeql"]);
+  expect(ci.jobs["ci-success"].if).toContain("always()");
+  expect(ci.jobs["ci-success"].if).toContain("draft != true");
   expect(
     ci.jobs.changes.steps.find((item) => item.id === "filter").with[
       "predicate-quantifier"
@@ -113,7 +114,7 @@ test("release publication stays manual, serialized, guarded, and followed by exa
   );
   expect(publish.jobs.verify.needs).toBe("publish");
   expect(publish.jobs.verify.uses).toBe("./.github/workflows/_verify.yml");
-  const verify = byName("_verify.yml").jobs.catalog;
+  const verify = byName("_verify.yml").jobs.verify;
   expect(verify.steps.find((step) => step.run)?.run).toContain(
     "verify-catalog.mjs",
   );

@@ -6,6 +6,14 @@ runs:
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: .node-version
+    - name: Restore Bun install cache
+      uses: actions/cache@v6.1.0
+      continue-on-error: true
+      with:
+        path: ~/.bun/install/cache
+        key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          bun-${{ runner.os }}-${{ runner.arch }}-
     - name: Install and verify the pinned Bun toolchain
       shell: bash
       run: node scripts/bootstrap-bun.mjs

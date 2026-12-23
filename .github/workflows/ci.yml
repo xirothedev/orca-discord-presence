@@ -19,8 +19,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
     name: Changes and PR title
@@ -62,7 +62,7 @@ jobs:
     needs: changes
     if: github.event.pull_request.draft != true && needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/_checks.yml
-  security:
+  codeql:
     name: CodeQL
     needs: changes
     if: github.event.pull_request.draft != true && needs.changes.outputs.code == 'true'
@@ -94,9 +94,9 @@ jobs:
           retention-days: 7
       - name: Block high and critical security findings
         run: node scripts/check-codeql.mjs sarif-results
-  gate:
+  ci-success:
     name: CI
-    needs: [changes, checks, security]
+    needs: [changes, checks, codeql]
     if: always() && github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -104,16 +104,16 @@ jobs:
       CHANGES: ${{ needs.changes.result }}
       CODE: ${{ needs.changes.outputs.code }}
       CHECKS: ${{ needs.checks.result }}
-      SECURITY: ${{ needs.security.result }}
+      CODEQL: ${{ needs.codeql.result }}
     steps:
       - name: Require every applicable check
         run: |
           test "$CHANGES" = success
           if [ "$CODE" = true ]; then
             test "$CHECKS" = success
-            test "$SECURITY" = success
+            test "$CODEQL" = success
           else
             test "$CODE" = false
             test "$CHECKS" = skipped
-            test "$SECURITY" = skipped
+            test "$CODEQL" = skipped
           fi
