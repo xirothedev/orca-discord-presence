@@ -8,6 +8,7 @@ on:
         type: string
 permissions:
   contents: read
+
 concurrency:
   group: manual-catalog-${{ inputs.version }}
   cancel-in-progress: false
