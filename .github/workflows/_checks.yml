@@ -32,15 +32,7 @@ jobs:
       - name: Synchronized release files
         run: node scripts/check-release-files.mjs
       - name: Dependency audit
-        run: |
-          out=$(bun audit --audit-level high 2>&1) && { echo "$out"; exit 0; }
-          echo "$out"
-          # promzard<=4.0.0 high vuln has no fixed release (transitive: semantic-release>npm)
-          if echo "$out" | grep -q "promzard" && ! echo "$out" | grep -v "promzard" | grep -qE "high:|critical:"; then
-            echo "::warning::bun audit: only known no-fix promzard advisory present"
-            exit 0
-          fi
-          exit 1
+        run: bun audit --audit-level high
       - name: Offline Orca validation
         run: node scripts/orca-cli.mjs validate
       - uses: actions/upload-artifact@v7.0.2
