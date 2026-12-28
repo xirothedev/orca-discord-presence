@@ -27,7 +27,7 @@ class PromZard {
   }
 
   static async fromBuffer(buf, ctx, options) {
-    let filename = 0;
+    let filename;
     do {
       filename = "\0" + Math.random();
     } while (files[filename]);
